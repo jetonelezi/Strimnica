@@ -2980,6 +2980,49 @@ const FAMILJET_MADHE = [
 
 ];
 
+window.getFamilyTreeData = function() {
+    return JSON.parse(JSON.stringify(FAMILJET_MADHE));
+};
+
+window.replaceFamilyTreeData = function(families) {
+    if (!Array.isArray(families)) {
+        throw new TypeError("Të dhënat e trungut duhet të jenë listë familjesh.");
+    }
+
+    function findPath(nodes, target, prefix) {
+        for (let index = 0; index < nodes.length; index++) {
+            const node = nodes[index];
+            const path = prefix.concat(index);
+            if (node === target) return path;
+            if (Array.isArray(node.children)) {
+                const childPath = findPath(node.children, target, path);
+                if (childPath) return childPath;
+            }
+        }
+        return null;
+    }
+
+    const activePath = currentActivePerson ? findPath(FAMILJET_MADHE, currentActivePerson, []) : null;
+    const activeRootName = activePath ? FAMILJET_MADHE[activePath[0]].name : null;
+    FAMILJET_MADHE.splice(0, FAMILJET_MADHE.length, ...families);
+
+    if (!activePath) return;
+    let activePerson = FAMILJET_MADHE[activePath[0]];
+    const updatedHistory = [];
+    for (let index = 1; index < activePath.length; index++) {
+        updatedHistory.push(activePerson);
+        activePerson = activePerson.children && activePerson.children[activePath[index]];
+        if (!activePerson) {
+            const root = FAMILJET_MADHE.find(family => family.name === activeRootName);
+            if (root) startTree(root.name);
+            else showSelector();
+            return;
+        }
+    }
+    navigationHistory = updatedHistory;
+    renderUI(activePerson);
+};
+
 // --- VARIABLAT E NAVIGIMIT ---
 let navigationHistory = []; 
 let currentActivePerson = null;
@@ -3010,8 +3053,10 @@ function renderUI(person) {
     if (person.children && person.children.length > 0) {
         person.children.forEach(child => {
             const card = document.createElement('div');
+            const heading = document.createElement('h3');
             card.className = "f-card";
-            card.innerHTML = `<h3>${child.name}</h3>`;
+            heading.textContent = child.name;
+            card.appendChild(heading);
             card.onclick = () => {
                 navigationHistory.push(person); // Shtohet në histori kur klikon manualisht
                 renderUI(child);
@@ -3041,7 +3086,7 @@ function updateSidebar() {
     // Krijo listën e paraardhësve
     navigationHistory.forEach((p, index) => {
         const li = document.createElement('li');
-        li.innerHTML = `${p.name} <small>></small>`;
+        li.textContent = `${p.name} >`;
         li.style.cursor = "pointer";
         // Opsionale: bëje breadcrumb-in të klikueshëm
         li.onclick = () => {
@@ -3108,11 +3153,12 @@ function searchName() {
         resultsDiv.style.display = "block";
         matches.forEach(m => {
             const div = document.createElement('div');
+            const name = document.createElement('b');
+            const father = document.createElement('small');
             div.className = "search-item";
-            
-            // Shfaqim emrin e personit dhe emrin e babait në kllapa (nëse ka)
-            const father = m.path.length > 0 ? m.path[m.path.length - 1].name : "Kryefamiljar";
-            div.innerHTML = `<b>${m.person.name}</b> <small>(${father})</small>`;
+            name.textContent = m.person.name;
+            father.textContent = ` (${m.path.length > 0 ? m.path[m.path.length - 1].name : "Kryefamiljar"})`;
+            div.append(name, father);
             
             div.onclick = () => {
                 // 1. Mbushim historinë me paraardhësit e vërtetë
