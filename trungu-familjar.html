@@ -94,6 +94,14 @@
     line-height: 1.5;
     margin: 0;
 }
+#family-cloud-status {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 12px 18px;
+    color: #8a1c13;
+    background: #fff0ee;
+    border-radius: 8px;
+}
 
 .book-icon {
     font-size: 1.8rem;
@@ -315,6 +323,8 @@
         </div>
     </header>
 
+    <p id="family-cloud-status" hidden role="status" aria-live="polite"></p>
+
     <section id="family-selector" class="container">
         <h2 class="section-title">Zgjidhni Familjen</h2>
         <div class="family-selection-grid">
@@ -369,5 +379,23 @@
         </div>
     </footer>
     <script src="script.js"></script>
+    <script type="module">
+        import { isFirebaseConfigured, watchFamilyTrees } from "./family-cloud.js";
+
+        const status = document.getElementById("family-cloud-status");
+        try {
+            if (isFirebaseConfigured()) {
+                watchFamilyTrees(families => {
+                    if (families.length) window.replaceFamilyTreeData(families);
+                }, error => {
+                    status.hidden = false;
+                    status.textContent = `Të dhënat online nuk u ngarkuan: ${error.message}. Po shfaqet versioni i ruajtur në faqe.`;
+                });
+            }
+        } catch (error) {
+            status.hidden = false;
+            status.textContent = `Firebase nuk u inicializua: ${error.message}. Po shfaqet versioni i ruajtur në faqe.`;
+        }
+    </script>
 </body>
 </html>
