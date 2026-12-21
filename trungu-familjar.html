@@ -294,6 +294,17 @@
     .sticky-logo { transform: scale(1.3); }
     .sticky-label { font-size: 10px; margin-bottom: 10px; }
 }
+.tree-proposal-link {
+    display: inline-block;
+    margin: -10px auto 10px;
+    padding: 10px 16px;
+    border-radius: 24px;
+    background: #27ae60;
+    color: white;
+    font-weight: 800;
+    text-decoration: none;
+}
+.tree-proposal-link:hover { background: #218c54; }
     </style>
 </head>
 <body>
@@ -316,6 +327,7 @@
         <div class="hero-content">
             <h1>Trungu Familjar</h1>
             <p>Eksploroni historinë dhe rrënjët e familjeve tona.</p>
+            <a href="propozo-trung.html" class="tree-proposal-link">Propozo një ndryshim ose anëtar</a>
             <div class="search-container">
                <input type="text" id="searchInput" onkeyup="searchName()" placeholder="Kërko emrin (p.sh. Vesel)..." autocomplete="off">
 <div id="searchResults" class="search-results"></div>
@@ -380,7 +392,7 @@
     </footer>
     <script src="script.js"></script>
     <script type="module">
-        import { isFirebaseConfigured, watchFamilyTrees } from "./family-cloud.js";
+        import { isFirebaseConfigured, mergeFamilyTrees, watchFamilyTrees } from "./family-cloud.js";
 
         const status = document.getElementById("family-cloud-status");
         try {
@@ -388,14 +400,7 @@
                 watchFamilyTrees(families => {
                     if (!families.length) return;
 
-                    const originalFamilies = window.getFamilyTreeData();
-                    const cloudByName = new Map(families.map(family => [family.name, family]));
-                    const merged = originalFamilies.map(family => cloudByName.get(family.name) || family);
-                    const originalNames = new Set(originalFamilies.map(family => family.name));
-                    families.forEach(family => {
-                        if (!originalNames.has(family.name)) merged.push(family);
-                    });
-                    window.replaceFamilyTreeData(merged);
+                    window.replaceFamilyTreeData(mergeFamilyTrees(window.getFamilyTreeData(), families));
                 }, error => {
                     status.hidden = false;
                     status.textContent = `Të dhënat online nuk u ngarkuan: ${error.message}. Po shfaqet versioni i ruajtur në faqe.`;
