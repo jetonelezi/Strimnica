@@ -182,6 +182,19 @@ function renderFamilyOptions() {
     searchMembers();
 }
 
+function mergeFamilyTrees(cloudFamilies) {
+    if (typeof window.getFamilyTreeData !== "function") return cloudFamilies;
+
+    const originalFamilies = window.getFamilyTreeData();
+    const cloudByName = new Map(cloudFamilies.map(family => [family.name, family]));
+    const merged = originalFamilies.map(family => cloudByName.get(family.name) || family);
+    const originalNames = new Set(originalFamilies.map(family => family.name));
+    cloudFamilies.forEach(family => {
+        if (!originalNames.has(family.name)) merged.push(family);
+    });
+    return merged;
+}
+
 function searchMembers() {
     const query = memberSearch.value.trim().toLocaleLowerCase();
     memberSearchResults.replaceChildren();
@@ -381,8 +394,13 @@ document.getElementById("import-tree").addEventListener("click", async event => 
         if (typeof window.getFamilyTreeData !== "function") {
             throw new Error("Përditëso script.js në faqen e publikuar dhe rifreskoje.");
         }
-        await importExistingTrees(window.getFamilyTreeData());
-        showStatus("Trungu ekzistues u ngarkua në Firebase. Teksti origjinal mbetet i paprekur.", false);
+        const result = await importExistingTrees(window.getFamilyTreeData());
+        showStatus(
+            result.added
+                ? `U shtuan ${result.added} familje që mungonin; të dhënat ekzistuese nuk u mbishkruan.`
+                : "Të gjitha familjet janë tashmë në Firebase.",
+            false
+        );
     } catch (error) {
         showStatus(`Importi dështoi: ${error.message}`, true);
     } finally {
@@ -427,24 +445,28 @@ if (!isFirebaseConfigured()) {
             if (isAdmin) {
                 showStatus(`U kyçe si ${user.email || "administrator"}.`, false);
                 stopWatchingTrees = watchFamilyTrees(data => {
-                    if (data.length) {
+                    if (typeof window.getFamilyTreeData !== "function") {
                         families = data;
                         document.getElementById("import-tree").hidden = true;
                         renderFamilyOptions();
-                        showStatus("Të dhënat e trungut u ngarkuan nga Firebase.", false);
+                        showStatus("Përditëso script.js në faqen e publikuar për të ngarkuar familjet që mungojnë.", true);
                         return;
                     }
 
-                    document.getElementById("import-tree").hidden = false;
-                    if (typeof window.getFamilyTreeData !== "function") {
-                        families = [];
-                        renderFamilyOptions();
-                        showStatus("Përditëso script.js në faqen e publikuar për të ngarkuar trungun ekzistues.", true);
-                        return;
-                    }
-                    families = window.getFamilyTreeData();
+                    const originalFamilies = window.getFamilyTreeData();
+                    const cloudNames = new Set(data.map(family => family.name));
+                    const missingCount = originalFamilies.filter(family => !cloudNames.has(family.name)).length;
+                    families = mergeFamilyTrees(data);
+                    document.getElementById("import-tree").hidden = missingCount === 0;
+                    document.getElementById("import-tree").textContent = missingCount
+                        ? `Ngarko familjet që mungojnë (${missingCount})`
+                        : "Të gjitha familjet u ngarkuan";
                     renderFamilyOptions();
-                    showStatus("Firebase është bosh. Ngarko trungun ekzistues për të filluar.", false);
+                    if (missingCount) {
+                        showStatus(`Po shfaqen të gjitha familjet. ${missingCount} familje ende mungojnë në Firebase; kliko butonin për t’i shtuar.`, false);
+                    } else {
+                        showStatus("Të gjitha familjet dhe ndryshimet u ngarkuan nga Firebase.", false);
+                    }
                 }, error => showStatus(`Nuk u lexuan të dhënat: ${error.message}`, true));
             } else if (user) {
                 showStatus("Kjo llogari nuk është administratore. Hyr me jeton.elezi01@gmail.com.", true);
