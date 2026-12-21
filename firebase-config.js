@@ -1,5 +1,5 @@
 export const firebaseConfig = {
-    apiKey: "AIzaSyB57ehk5XXE6ds3I9ghwPvgFc1nX8o2c00",
+    apiKey: "AIzaSyB57ehk5XXE6ds3I9ghwPwgFc1nX8o2c00",
     authDomain: "strimnica-1a650.firebaseapp.com",
     projectId: "strimnica-1a650",
     storageBucket: "strimnica-1a650.firebasestorage.app",
