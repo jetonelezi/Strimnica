@@ -17,6 +17,8 @@ const memberSelect = document.getElementById("member-select");
 const parentSelect = document.getElementById("parent-select");
 const nameInput = document.getElementById("member-name");
 const descriptionInput = document.getElementById("member-description");
+const memberSearch = document.getElementById("member-search");
+const memberSearchResults = document.getElementById("member-search-results");
 
 let families = [];
 let stopWatchingTrees = null;
@@ -49,6 +51,75 @@ function visitNodes(nodes, callback, path) {
         callback(node, nodePath);
         if (Array.isArray(node.children)) visitNodes(node.children, callback, nodePath);
     });
+}
+
+function searchMembers() {
+    const query = memberSearch.value.trim().toLocaleLowerCase();
+    memberSearchResults.replaceChildren();
+    if (query.length < 2) {
+        memberSearchResults.hidden = true;
+        return;
+    }
+
+    const matches = [];
+    families.forEach((family, familyIndex) => {
+        visitNodes(family.children || [], (member, path) => {
+            if (!member.name.toLocaleLowerCase().includes(query)) return;
+            const ancestors = [family.name];
+            let current = family;
+            path.forEach(index => {
+                current = current.children[index];
+                ancestors.push(current.name);
+            });
+            const parent = getAtPath(family, path.slice(0, -1));
+            matches.push({
+                familyIndex,
+                familyName: family.name,
+                path,
+                member,
+                fatherName: parent.name,
+                ancestors
+            });
+        }, []);
+    });
+
+    memberSearchResults.hidden = false;
+    if (!matches.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "Nuk u gjet asnjë anëtar me këtë emër.";
+        memberSearchResults.appendChild(empty);
+        return;
+    }
+
+    matches.slice(0, 50).forEach(match => {
+        const button = document.createElement("button");
+        const name = document.createElement("strong");
+        const father = document.createElement("span");
+        const lineage = document.createElement("small");
+        button.type = "button";
+        button.className = "admin-search-result";
+        button.setAttribute("role", "option");
+        name.textContent = match.member.name;
+        father.textContent = `Babai: ${match.fatherName} · Familja: ${match.familyName}`;
+        lineage.textContent = match.ancestors.join(" > ");
+        button.append(name, father, lineage);
+        button.addEventListener("click", () => {
+            familySelect.value = String(match.familyIndex);
+            renderMemberOptions();
+            memberSelect.value = pathValue(match.path);
+            memberSelect.dispatchEvent(new Event("change"));
+            parentSelect.value = pathValue(match.path.slice(0, -1));
+            memberSearch.value = match.member.name;
+            memberSearchResults.hidden = true;
+        });
+        memberSearchResults.appendChild(button);
+    });
+
+    if (matches.length > 50) {
+        const more = document.createElement("p");
+        more.textContent = `U gjetën ${matches.length} rezultate; shfaqen 50 të parat. Shkruaj më shumë shkronja për ta ngushtuar kërkimin.`;
+        memberSearchResults.appendChild(more);
+    }
 }
 
 function addTreeOptions(select, family, includeRoot) {
@@ -136,6 +207,7 @@ document.getElementById("import-tree").addEventListener("click", async () => {
 });
 
 familySelect.addEventListener("change", renderMemberOptions);
+memberSearch.addEventListener("input", searchMembers);
 memberSelect.addEventListener("change", () => {
     const family = currentFamily();
     if (!family || !memberSelect.value) {
@@ -246,11 +318,13 @@ if (!isFirebaseConfigured()) {
                     if (families.length) {
                         document.getElementById("import-tree").hidden = true;
                         renderFamilyOptions();
+                        searchMembers();
                         showStatus("Të dhënat e trungut u ngarkuan nga Firebase.", false);
                     } else {
                         document.getElementById("import-tree").hidden = false;
                         families = window.getFamilyTreeData();
                         renderFamilyOptions();
+                        searchMembers();
                         showStatus("Firebase është bosh. Përdor butonin e importit për të ruajtur trungun ekzistues.", false);
                     }
                 }, error => showStatus(`Nuk u lexuan të dhënat: ${error.message}`, true));
