@@ -1821,11 +1821,29 @@ const FAMILJET_MADHE = [
                 ]},
               ]},
               {name:"Jusuf", description:"djali i dytë i Ilazit, ka lënë tri vajza dhe tre djem: Hatijen, Garipin, Qerimin, Hajrijen, Ilazin dhe Lebiden. Garipi ka shkuar kollovar te Sinani i Azizit. Të tri vajzat e Jusufit janë të martuara në Çellopek.", children:[
-                {name:"Garip", description:"djali i madh i Jasufit, ka katër djem dhe tri vajza: Aliun, Rahimin, Hisnijen, Besnikun, Nusretin, Hikmeten dhe Mamudijen.", children:[
-                  {name:"Ali", description:"teskti"},
-                  {name:"Rahim", description:"teksti"},
-                  {name:"Besnik", description:"teksti"},
-                  {name:"Nusret", description:"teksti"},
+                {name:"Garip", description:"djali i madh i Jasufit, ka katër djem dhe tri vajza: Aliun, Rahimin, Hisnijen, Besnikun, Nusretin, Hikmeten dhe Mamudijen. Hisnija është e martuar në Strimnicë, Hikmetja në Zhelinë dhe Mamudija në Miletinë", children:[
+                  {name:"Ali", description:"dajli i madh i Garipit, ka dy djem dhe një vajzë: Idrizin, Habiben dhe Elgadafin. Habibja është e martuar në Strimnicë.", children:[
+                    {name:"Idriz", description:"dajli i madh i Aliut, ka dy vajza dhe një djalë: Lejlën, Lavdrimin dhe Melisën. Lejla është e martuar në Tetovë.",
+                    children:[{name:"Lavdrim", description:"Fundi i kesaj dege"}]
+                    },
+                    {name:"Elgadaf", description:"djali i vogël i Aliut, ka dy djem dhe një vajzë: Ilberin, Anidin dhe Anidën", children:[
+                      {name:"Ilber", description:""},
+                      {name:"Anid", description:""},
+                    ]},
+            
+                  ]},
+                  {name:"Rahim", description:"djali i dytë i Garipit, ka qenë i martuar i cili ka patur dy fëmijë të cilët i ndërruan jetë dhe ai pataj u largua nga vendëlindja dhe nuk u kthye më!",},
+                  {name:"Besnik", description:"djali i tretë i Garipit, ka dy djem dhe një vajzë: Valmirin, Valmirën dhe Valdrinin ", children:[
+                    {name:"Valmir", description:""},
+                    {name:"Valdrin", description:""},
+                  ]},
+                  {name:"Nusret", description:"djali i katërt i Garipit, ka tri djem dhe një vajzë: Kudretin, Valbonin, Florentinën dhe Eldionin. Florentina është e martuar në Preshevë", children:[
+                    {name:"Kudret", description:"djali i madh i Nusretit, ka tri vajza: Anduenën, Mejremin dhe Sihënen.", children:[]},
+                    {name:"Valbon", description:"djali i dytë i Nusretit, ka një vajzë dhe një djalë: Inarën dhe Amarin.", children:[
+                      {name:"Amar", description:""},
+                    ]},
+                    {name:"Eldion", description:""},  
+                  ]},
                 ]},
                 {name:"Qerim",description:"djali i dytë i Jusufit, ka një vajzë dhe dy djem: Gjilfijen, Bakiun dhe Ganiun.", children:[
                   {name:"Baki", description:"teksti"},
