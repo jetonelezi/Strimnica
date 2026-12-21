@@ -29,6 +29,22 @@
         .admin-actions button:disabled { opacity: .55; cursor: not-allowed; }
         .admin-status { padding: 12px; border-radius: 8px; background: #eef4f1; }
         .admin-status.error { color: #8a1c13; background: #fff0ee; }
+        .admin-search { margin: 18px 0; }
+        .admin-search label { display: grid; gap: 7px; font-weight: 700; }
+        .admin-search input {
+            width: 100%; padding: 12px; border: 1px solid #ccd4d1; border-radius: 8px;
+            font: inherit; background: white;
+        }
+        .admin-search-results {
+            display: grid; gap: 6px; margin-top: 8px; max-height: 300px; overflow-y: auto;
+        }
+        .admin-search-result {
+            display: grid; gap: 3px; width: 100%; padding: 10px 12px; text-align: left;
+            border: 1px solid #d9e0dd; border-radius: 8px; background: #fff;
+            font: inherit; cursor: pointer;
+        }
+        .admin-search-result:hover, .admin-search-result:focus { background: #eef8f1; }
+        .admin-search-result small, .admin-search-result span { color: #555; }
         [hidden] { display: none !important; }
         @media (max-width: 600px) {
             .admin-wrap { margin: 20px auto; }
@@ -52,6 +68,12 @@
                 <div class="admin-actions">
                     <button id="sign-out" class="secondary" type="button">Dil</button>
                     <button id="import-tree" class="secondary" type="button">Ngarko trungun ekzistues në Firebase</button>
+                </div>
+                <div class="admin-search">
+                    <label for="member-search">Kërko anëtar sipas emrit
+                        <input id="member-search" type="search" placeholder="Shkruaj emrin, p.sh. Vahit" autocomplete="off">
+                    </label>
+                    <div id="member-search-results" class="admin-search-results" role="listbox" aria-live="polite" hidden></div>
                 </div>
                 <hr>
                 <form id="editor-form" class="admin-form">
