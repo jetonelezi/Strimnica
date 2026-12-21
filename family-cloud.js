@@ -82,13 +82,23 @@ export async function importExistingTrees(families) {
     const { db } = getServices();
     const collectionRef = collection(db, "familyTrees");
     const existing = await getDocs(collectionRef);
-    if (!existing.empty) {
-        throw new Error("Firebase ka tashmë të dhëna. Importi u ndal për të mos i mbishkruar.");
-    }
-
+    const existingById = new Map(existing.docs.map(item => [item.id, item]));
     const batch = writeBatch(db);
+    let added = 0;
+    let reordered = false;
+
     families.forEach((family, order) => {
-        batch.set(doc(db, "familyTrees", familyDocumentId(family.name)), { ...family, order });
+        const id = familyDocumentId(family.name);
+        const existingFamily = existingById.get(id);
+        if (!existingFamily) {
+            batch.set(doc(db, "familyTrees", id), { ...family, order });
+            added++;
+        } else if (existingFamily.data().order !== order) {
+            batch.update(doc(db, "familyTrees", id), { order });
+            reordered = true;
+        }
     });
-    await batch.commit();
+
+    if (added || reordered) await batch.commit();
+    return { added };
 }
