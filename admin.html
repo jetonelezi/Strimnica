@@ -8,35 +8,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         body { min-height: 100vh; background: #f4f7f6; }
-        .admin-wrap { width: min(760px, calc(100% - 32px)); margin: 48px auto; }
+        .admin-wrap { width: min(1100px, calc(100% - 32px)); margin: 32px auto; }
         .admin-card { background: #fff; padding: 28px; border-radius: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.08); }
         .admin-card h1 { margin: 0 0 8px; }
         .admin-card p { color: #555; }
-        .admin-form { display: grid; gap: 16px; }
-        .admin-form label { display: grid; gap: 7px; font-weight: 700; }
-        .admin-form input, .admin-form select, .admin-form textarea {
-            width: 100%; padding: 12px; border: 1px solid #ccd4d1; border-radius: 8px;
-            font: inherit; background: white;
-        }
-        .admin-form textarea { min-height: 150px; resize: vertical; }
-        .admin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-        .admin-actions button, .admin-button {
-            border: 0; border-radius: 8px; padding: 12px 16px; font: inherit;
-            font-weight: 700; cursor: pointer; background: #218c54; color: white;
-        }
-        .admin-actions button.secondary { background: #374151; }
-        .admin-actions button.danger { background: #b42318; }
-        .admin-actions button:disabled { opacity: .55; cursor: not-allowed; }
         .admin-status { padding: 12px; border-radius: 8px; background: #eef4f1; }
         .admin-status.error { color: #8a1c13; background: #fff0ee; }
-        .admin-search { margin: 18px 0; }
-        .admin-search label { display: grid; gap: 7px; font-weight: 700; }
-        .admin-search input {
+        .admin-toolbar, .admin-search, .admin-current-actions, .admin-node-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .admin-toolbar { align-items: end; justify-content: space-between; margin: 18px 0; }
+        .admin-toolbar label, .admin-search label, .person-form label { display: grid; gap: 7px; font-weight: 700; }
+        .admin-toolbar select, .admin-search input, .person-form input, .person-form textarea {
             width: 100%; padding: 12px; border: 1px solid #ccd4d1; border-radius: 8px;
             font: inherit; background: white;
         }
+        .admin-toolbar label { min-width: 240px; flex: 1; }
+        .admin-search { display: block; position: relative; margin-bottom: 20px; }
+        .admin-search input { margin-top: 7px; }
         .admin-search-results {
-            display: grid; gap: 6px; margin-top: 8px; max-height: 300px; overflow-y: auto;
+            position: absolute; z-index: 20; top: 100%; left: 0; right: 0;
+            display: grid; gap: 6px; max-height: 300px; overflow-y: auto;
+            padding: 8px; border: 1px solid #d9e0dd; border-radius: 8px;
+            background: white; box-shadow: 0 8px 24px rgba(0,0,0,.12);
         }
         .admin-search-result {
             display: grid; gap: 3px; width: 100%; padding: 10px 12px; text-align: left;
@@ -45,15 +37,55 @@
         }
         .admin-search-result:hover, .admin-search-result:focus { background: #eef8f1; }
         .admin-search-result small, .admin-search-result span { color: #555; }
+        .admin-tree-layout { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 20px; }
+        .admin-sidebar, .admin-main { min-width: 0; padding: 20px; border-radius: 14px; background: #f8f9fa; }
+        .admin-sidebar { align-self: start; }
+        .admin-sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+        .admin-sidebar-heading h2 { margin: 0; font-size: 1rem; }
+        .admin-breadcrumb { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
+        .admin-breadcrumb button, .admin-breadcrumb .current {
+            display: block; width: 100%; padding: 10px; border: 0; border-left: 4px solid #27ae60;
+            border-radius: 4px; background: white; color: #222; text-align: left;
+            font: inherit; font-size: 13px; font-weight: 800;
+        }
+        .admin-breadcrumb button { cursor: pointer; }
+        .admin-breadcrumb button:hover { background: #eaf5ee; }
+        .admin-breadcrumb .current { color: #218c54; }
+        .admin-current { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .admin-current h2 { margin: 0; }
+        .admin-current-description { white-space: pre-wrap; line-height: 1.65; }
+        .admin-children { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 20px; }
+        .admin-person-card { display: grid; gap: 10px; padding: 14px; border-radius: 10px; background: white; box-shadow: 0 3px 12px rgba(0,0,0,.06); }
+        .admin-person-open { padding: 0; border: 0; background: transparent; text-align: left; font: inherit; font-weight: 800; cursor: pointer; }
+        .admin-person-open:hover { color: #218c54; }
+        .admin-person-description { color: #555; font-size: .9rem; }
+        .admin-node-actions button, .admin-button, .admin-toolbar button, .admin-current-actions button, .admin-sidebar-heading button, .person-form button {
+            border: 0; border-radius: 7px; padding: 9px 12px; font: inherit; font-weight: 700;
+            cursor: pointer; background: #218c54; color: white;
+        }
+        .admin-toolbar button.secondary, .admin-current-actions button.secondary, .admin-node-actions button.secondary, .admin-sidebar-heading button {
+            background: #374151;
+        }
+        .admin-node-actions button.danger, .admin-current-actions button.danger { background: #b42318; }
+        .admin-node-actions button { padding: 7px 9px; font-size: .85rem; }
+        .admin-node-actions { gap: 6px; }
+        .person-modal { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.55); }
+        .person-modal-card { width: min(560px, 100%); padding: 24px; border-radius: 14px; background: white; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+        .person-modal-card h2 { margin-top: 0; }
+        .person-form { display: grid; gap: 16px; }
+        .person-form textarea { min-height: 160px; resize: vertical; }
+        .person-form-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .person-form button.secondary { background: #374151; }
         [hidden] { display: none !important; }
-        @media (max-width: 600px) {
-            .admin-wrap { margin: 20px auto; }
-            .admin-card { padding: 20px; }
+        @media (max-width: 700px) {
+            .admin-wrap { width: calc(100% - 20px); margin: 14px auto; }
+            .admin-card { padding: 18px; }
+            .admin-tree-layout { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <main class="admin-wrap">
+    <div class="admin-wrap">
         <section class="admin-card">
             <h1>Administrimi i Trungut Familjar</h1>
             <p><a href="trungu-familjar.html">← Kthehu te trungu familjar</a></p>
@@ -65,44 +97,66 @@
             </div>
 
             <section id="editor-panel" hidden>
-                <div class="admin-actions">
-                    <button id="sign-out" class="secondary" type="button">Dil</button>
-                    <button id="import-tree" class="secondary" type="button">Ngarko trungun ekzistues në Firebase</button>
+                <div class="admin-toolbar">
+                    <div class="admin-node-actions">
+                        <button id="sign-out" class="secondary" type="button">Dil</button>
+                        <button id="import-tree" class="secondary" type="button">Ngarko trungun ekzistues në Firebase</button>
+                    </div>
+                    <label>Familja
+                        <select id="family-select"></select>
+                    </label>
                 </div>
+
                 <div class="admin-search">
                     <label for="member-search">Kërko anëtar sipas emrit
                         <input id="member-search" type="search" placeholder="Shkruaj emrin, p.sh. Vahit" autocomplete="off">
                     </label>
                     <div id="member-search-results" class="admin-search-results" role="listbox" aria-live="polite" hidden></div>
                 </div>
-                <hr>
-                <form id="editor-form" class="admin-form">
-                    <label>Familja
-                        <select id="family-select" required></select>
-                    </label>
-                    <label>Anëtari për ndryshim ose fshirje
-                        <select id="member-select">
-                            <option value="">Zgjidh anëtarin</option>
-                        </select>
-                    </label>
-                    <label>Shto anëtarin e ri nën
-                        <select id="parent-select" required></select>
-                    </label>
-                    <label>Emri
-                        <input id="member-name" type="text" maxlength="160" required>
-                    </label>
-                    <label>Përshkrimi
-                        <textarea id="member-description" maxlength="20000"></textarea>
-                    </label>
-                    <div class="admin-actions">
-                        <button id="add-member" type="button">Shto anëtar</button>
-                        <button id="update-member" class="secondary" type="button">Ruaj ndryshimet</button>
-                        <button id="delete-member" class="danger" type="button">Fshi anëtarin</button>
-                    </div>
-                </form>
+
+                <div class="admin-tree-layout">
+                    <aside class="admin-sidebar">
+                        <div class="admin-sidebar-heading">
+                            <h2>NAVIGIMI</h2>
+                            <button id="tree-back" type="button">← Kthehu</button>
+                        </div>
+                        <ul id="admin-breadcrumb" class="admin-breadcrumb"></ul>
+                    </aside>
+                    <main class="admin-main">
+                        <div class="admin-current">
+                            <h2 id="current-person-name"></h2>
+                            <div class="admin-current-actions">
+                                <button id="edit-current" class="secondary" type="button">✎ Modifiko</button>
+                                <button id="add-current" type="button">+ Shto anëtar këtu</button>
+                                <button id="delete-current" class="danger" type="button">Fshi</button>
+                            </div>
+                        </div>
+                        <p id="current-person-description" class="admin-current-description"></p>
+                        <div id="admin-children" class="admin-children"></div>
+                    </main>
+                </div>
             </section>
         </section>
-    </main>
+    </div>
+
+    <div id="person-modal" class="person-modal" hidden>
+        <section class="person-modal-card" role="dialog" aria-modal="true" aria-labelledby="person-modal-title">
+            <h2 id="person-modal-title"></h2>
+            <form id="person-form" class="person-form">
+                <label>Emri
+                    <input id="person-name" type="text" maxlength="160" required>
+                </label>
+                <label>Description / Përshkrimi
+                    <textarea id="person-description" maxlength="20000"></textarea>
+                </label>
+                <div class="person-form-actions">
+                    <button id="cancel-edit" class="secondary" type="button">Anulo</button>
+                    <button type="submit">Ruaj</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
     <script src="script.js"></script>
     <script type="module" src="admin.js"></script>
 </body>
