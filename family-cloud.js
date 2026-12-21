@@ -41,6 +41,16 @@ export function isFirebaseConfigured() {
     return configIsReady;
 }
 
+export function mergeFamilyTrees(localFamilies, cloudFamilies) {
+    const cloudByName = new Map(cloudFamilies.map(family => [family.name, family]));
+    const merged = localFamilies.map(family => cloudByName.get(family.name) || family);
+    const localNames = new Set(localFamilies.map(family => family.name));
+    cloudFamilies.forEach(family => {
+        if (!localNames.has(family.name)) merged.push(family);
+    });
+    return merged;
+}
+
 export function isAuthorizedAdmin(user) {
     return Boolean(user && user.email === adminEmail);
 }
