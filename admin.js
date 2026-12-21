@@ -2,6 +2,7 @@ import {
     importExistingTrees,
     isAuthorizedAdmin,
     isFirebaseConfigured,
+    mergeFamilyTrees,
     saveFamilyTree,
     signInWithGoogle,
     signOutAdmin,
@@ -180,19 +181,6 @@ function renderFamilyOptions() {
     familySelect.value = String(selectedIndex >= 0 ? selectedIndex : 0);
     renderTree();
     searchMembers();
-}
-
-function mergeFamilyTrees(cloudFamilies) {
-    if (typeof window.getFamilyTreeData !== "function") return cloudFamilies;
-
-    const originalFamilies = window.getFamilyTreeData();
-    const cloudByName = new Map(cloudFamilies.map(family => [family.name, family]));
-    const merged = originalFamilies.map(family => cloudByName.get(family.name) || family);
-    const originalNames = new Set(originalFamilies.map(family => family.name));
-    cloudFamilies.forEach(family => {
-        if (!originalNames.has(family.name)) merged.push(family);
-    });
-    return merged;
 }
 
 function searchMembers() {
@@ -456,7 +444,7 @@ if (!isFirebaseConfigured()) {
                     const originalFamilies = window.getFamilyTreeData();
                     const cloudNames = new Set(data.map(family => family.name));
                     const missingCount = originalFamilies.filter(family => !cloudNames.has(family.name)).length;
-                    families = mergeFamilyTrees(data);
+                    families = mergeFamilyTrees(window.getFamilyTreeData(), data);
                     document.getElementById("import-tree").hidden = missingCount === 0;
                     document.getElementById("import-tree").textContent = missingCount
                         ? `Ngarko familjet që mungojnë (${missingCount})`
