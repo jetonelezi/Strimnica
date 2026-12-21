@@ -13,14 +13,22 @@ const status = document.getElementById("admin-status");
 const loginPanel = document.getElementById("login-panel");
 const editorPanel = document.getElementById("editor-panel");
 const familySelect = document.getElementById("family-select");
-const memberSelect = document.getElementById("member-select");
-const parentSelect = document.getElementById("parent-select");
-const nameInput = document.getElementById("member-name");
-const descriptionInput = document.getElementById("member-description");
 const memberSearch = document.getElementById("member-search");
 const memberSearchResults = document.getElementById("member-search-results");
+const breadcrumb = document.getElementById("admin-breadcrumb");
+const currentName = document.getElementById("current-person-name");
+const currentDescription = document.getElementById("current-person-description");
+const childrenGrid = document.getElementById("admin-children");
+const personModal = document.getElementById("person-modal");
+const personForm = document.getElementById("person-form");
+const personModalTitle = document.getElementById("person-modal-title");
+const personName = document.getElementById("person-name");
+const personDescription = document.getElementById("person-description");
 
 let families = [];
+let selectedPath = [];
+let editorMode = "add";
+let editorPath = [];
 let stopWatchingTrees = null;
 
 function showStatus(message, isError) {
@@ -29,20 +37,12 @@ function showStatus(message, isError) {
 }
 
 function currentFamily() {
-    return families[Number(familySelect.value)];
-}
-
-function pathValue(path) {
-    return JSON.stringify(path);
+    const index = Number(familySelect.value);
+    return Number.isInteger(index) ? families[index] : undefined;
 }
 
 function getAtPath(root, path) {
     return path.reduce((node, index) => node && node.children && node.children[index], root);
-}
-
-function getParentAtPath(root, path) {
-    if (!path.length) return null;
-    return getAtPath(root, path.slice(0, -1));
 }
 
 function visitNodes(nodes, callback, path) {
@@ -51,6 +51,135 @@ function visitNodes(nodes, callback, path) {
         callback(node, nodePath);
         if (Array.isArray(node.children)) visitNodes(node.children, callback, nodePath);
     });
+}
+
+function renderBreadcrumb(family) {
+    breadcrumb.replaceChildren();
+    let node = family;
+    let path = [];
+
+    for (let depth = 0; depth <= selectedPath.length; depth++) {
+        if (depth > 0) {
+            const childIndex = selectedPath[depth - 1];
+            node = node.children && node.children[childIndex];
+            if (!node) break;
+            path = selectedPath.slice(0, depth);
+        }
+
+        const item = document.createElement("li");
+        if (depth === selectedPath.length) {
+            const active = document.createElement("span");
+            active.className = "current";
+            active.textContent = node.name;
+            item.appendChild(active);
+        } else {
+            const link = document.createElement("button");
+            const targetPath = path.slice();
+            link.type = "button";
+            link.textContent = `${node.name} >`;
+            link.addEventListener("click", () => {
+                selectedPath = targetPath;
+                renderTree();
+            });
+            item.appendChild(link);
+        }
+        breadcrumb.appendChild(item);
+    }
+}
+
+function renderTree() {
+    const family = currentFamily();
+    childrenGrid.replaceChildren();
+
+    if (!family) {
+        currentName.textContent = "";
+        currentDescription.textContent = "";
+        breadcrumb.replaceChildren();
+        return;
+    }
+
+    let person = family;
+    for (const index of selectedPath) {
+        person = person.children && person.children[index];
+        if (!person) {
+            selectedPath = [];
+            person = family;
+            break;
+        }
+    }
+
+    currentName.textContent = person.name;
+    currentDescription.textContent = person.description || "";
+    document.getElementById("tree-back").disabled = selectedPath.length === 0;
+    document.getElementById("delete-current").hidden = selectedPath.length === 0;
+    renderBreadcrumb(family);
+
+    const children = Array.isArray(person.children) ? person.children : [];
+    if (!children.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "Nuk ka anëtarë nën këtë degë.";
+        childrenGrid.appendChild(empty);
+        return;
+    }
+
+    children.forEach((child, index) => {
+        const childPath = selectedPath.concat(index);
+        const card = document.createElement("article");
+        const open = document.createElement("button");
+        const description = document.createElement("p");
+        const actions = document.createElement("div");
+        const edit = document.createElement("button");
+        const add = document.createElement("button");
+        const remove = document.createElement("button");
+
+        card.className = "admin-person-card";
+        open.type = "button";
+        open.className = "admin-person-open";
+        open.textContent = child.name;
+        open.addEventListener("click", () => {
+            selectedPath = childPath;
+            renderTree();
+        });
+
+        description.className = "admin-person-description";
+        description.textContent = child.description || "";
+        if (!description.textContent) description.hidden = true;
+
+        actions.className = "admin-node-actions";
+        edit.type = "button";
+        edit.className = "secondary";
+        edit.textContent = "✎ Ndrysho";
+        edit.addEventListener("click", () => openPersonEditor("edit", childPath));
+
+        add.type = "button";
+        add.textContent = "+ Nën këtë emër";
+        add.addEventListener("click", () => openPersonEditor("add", childPath));
+
+        remove.type = "button";
+        remove.className = "danger";
+        remove.textContent = "Fshi";
+        remove.addEventListener("click", () => deletePerson(childPath));
+
+        actions.append(edit, add, remove);
+        card.append(open, description, actions);
+        childrenGrid.appendChild(card);
+    });
+}
+
+function renderFamilyOptions() {
+    const selectedName = currentFamily() && currentFamily().name;
+    familySelect.replaceChildren();
+    families.forEach((family, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = family.name;
+        familySelect.appendChild(option);
+    });
+
+    const selectedIndex = families.findIndex(family => family.name === selectedName);
+    familySelect.value = String(selectedIndex >= 0 ? selectedIndex : 0);
+    renderTree();
+    searchMembers();
 }
 
 function searchMembers() {
@@ -96,6 +225,7 @@ function searchMembers() {
         const name = document.createElement("strong");
         const father = document.createElement("span");
         const lineage = document.createElement("small");
+
         button.type = "button";
         button.className = "admin-search-result";
         button.setAttribute("role", "option");
@@ -105,12 +235,9 @@ function searchMembers() {
         button.append(name, father, lineage);
         button.addEventListener("click", () => {
             familySelect.value = String(match.familyIndex);
-            renderMemberOptions();
-            memberSelect.value = pathValue(match.path);
-            memberSelect.dispatchEvent(new Event("change"));
-            parentSelect.value = pathValue(match.path.slice(0, -1));
-            memberSearch.value = match.member.name;
+            selectedPath = match.path.slice();
             memberSearchResults.hidden = true;
+            renderTree();
         });
         memberSearchResults.appendChild(button);
     });
@@ -122,57 +249,112 @@ function searchMembers() {
     }
 }
 
-function addTreeOptions(select, family, includeRoot) {
-    select.replaceChildren();
-    if (includeRoot) {
-        const root = document.createElement("option");
-        root.value = "[]";
-        root.textContent = `${family.name} (kryefamilja)`;
-        select.appendChild(root);
-    } else {
-        const empty = document.createElement("option");
-        empty.value = "";
-        empty.textContent = "Zgjidh anëtarin";
-        select.appendChild(empty);
-    }
-
-    visitNodes(family.children || [], (node, path) => {
-        const option = document.createElement("option");
-        option.value = pathValue(path);
-        option.textContent = `${"— ".repeat(path.length)}${node.name}`;
-        select.appendChild(option);
-    }, []);
-}
-
-function renderFamilyOptions() {
-    familySelect.replaceChildren();
-    families.forEach((family, index) => {
-        const option = document.createElement("option");
-        option.value = String(index);
-        option.textContent = family.name;
-        familySelect.appendChild(option);
-    });
-    renderMemberOptions();
-}
-
-function renderMemberOptions() {
+function openPersonEditor(mode, path) {
     const family = currentFamily();
     if (!family) return;
-    addTreeOptions(memberSelect, family, false);
-    addTreeOptions(parentSelect, family, true);
-    nameInput.value = "";
-    descriptionInput.value = "";
+
+    editorMode = mode;
+    editorPath = path.slice();
+    const node = mode === "edit" ? getAtPath(family, editorPath) : null;
+    if (mode === "edit" && !node) {
+        showStatus("Anëtari nuk u gjet.", true);
+        return;
+    }
+
+    if (mode === "add") {
+        selectedPath = path.slice();
+        renderTree();
+        personModalTitle.textContent = `Shto anëtar nën ${getAtPath(family, path).name}`;
+        personName.value = "";
+        personDescription.value = "";
+        personName.disabled = false;
+    } else {
+        personModalTitle.textContent = editorPath.length ? "Modifiko anëtarin" : "Modifiko përshkrimin e familjes";
+        personName.value = node.name;
+        personDescription.value = node.description || "";
+        personName.disabled = editorPath.length === 0;
+    }
+
+    personModal.hidden = false;
+    if (!personName.disabled) personName.focus();
+    else personDescription.focus();
 }
 
-function collectFormData() {
-    const name = nameInput.value.trim();
-    if (!name) throw new Error("Shkruaj emrin e anëtarit.");
-    return { name, description: descriptionInput.value.trim(), children: [] };
+function closePersonEditor() {
+    personModal.hidden = true;
+    personName.disabled = false;
 }
 
-async function persistFamily(index) {
-    await saveFamilyTree(families[index], index);
-    showStatus("Ndryshimet u ruajtën në Firebase.", false);
+async function savePerson(event) {
+    event.preventDefault();
+    const index = Number(familySelect.value);
+    const family = currentFamily();
+    if (!family) return;
+
+    const name = personName.value.trim();
+    if (!name) {
+        showStatus("Shkruaj emrin e anëtarit.", true);
+        return;
+    }
+
+    const previous = JSON.parse(JSON.stringify(family));
+    try {
+        if (editorMode === "add") {
+            const parent = getAtPath(family, editorPath);
+            if (!parent) throw new Error("Dega ku po shton anëtarin nuk u gjet.");
+            if (!Array.isArray(parent.children)) parent.children = [];
+            parent.children.push({
+                name,
+                description: personDescription.value.trim(),
+                children: []
+            });
+        } else {
+            const node = getAtPath(family, editorPath);
+            if (!node) throw new Error("Anëtari që po ndryshon nuk u gjet.");
+            if (editorPath.length) node.name = name;
+            node.description = personDescription.value.trim();
+        }
+
+        await saveFamilyTree(family, index);
+        closePersonEditor();
+        renderTree();
+        searchMembers();
+        showStatus(editorMode === "add" ? "Anëtari u shtua në Firebase." : "Ndryshimet u ruajtën në Firebase.", false);
+    } catch (error) {
+        families[index] = previous;
+        renderTree();
+        showStatus(`Ruajtja dështoi: ${error.message}`, true);
+    }
+}
+
+async function deletePerson(path) {
+    const index = Number(familySelect.value);
+    const family = currentFamily();
+    if (!family || !path.length) return;
+
+    const person = getAtPath(family, path);
+    if (!person || !window.confirm(`Të fshihet "${person.name}" dhe të gjithë pasardhësit e tij?`)) return;
+    const parent = getAtPath(family, path.slice(0, -1));
+    if (!parent || !Array.isArray(parent.children)) {
+        showStatus("Anëtari nuk mund të fshihet.", true);
+        return;
+    }
+
+    const previous = JSON.parse(JSON.stringify(family));
+    parent.children.splice(path[path.length - 1], 1);
+    try {
+        await saveFamilyTree(family, index);
+        if (selectedPath.length >= path.length && path.every((value, i) => selectedPath[i] === value)) {
+            selectedPath = path.slice(0, -1);
+        }
+        renderTree();
+        searchMembers();
+        showStatus("Anëtari u fshi nga Firebase.", false);
+    } catch (error) {
+        families[index] = previous;
+        renderTree();
+        showStatus(`Fshirja dështoi: ${error.message}`, true);
+    }
 }
 
 document.getElementById("google-login").addEventListener("click", async () => {
@@ -192,13 +374,15 @@ document.getElementById("sign-out").addEventListener("click", async () => {
     }
 });
 
-document.getElementById("import-tree").addEventListener("click", async () => {
-    const button = document.getElementById("import-tree");
+document.getElementById("import-tree").addEventListener("click", async event => {
+    const button = event.currentTarget;
     button.disabled = true;
     try {
-        const currentData = window.getFamilyTreeData();
-        await importExistingTrees(currentData);
-        showStatus("Trungu ekzistues u ngarkua në Firebase. Përmbajtja origjinale në script.js mbetet e paprekur.", false);
+        if (typeof window.getFamilyTreeData !== "function") {
+            throw new Error("Përditëso script.js në faqen e publikuar dhe rifreskoje.");
+        }
+        await importExistingTrees(window.getFamilyTreeData());
+        showStatus("Trungu ekzistues u ngarkua në Firebase. Teksti origjinal mbetet i paprekur.", false);
     } catch (error) {
         showStatus(`Importi dështoi: ${error.message}`, true);
     } finally {
@@ -206,102 +390,30 @@ document.getElementById("import-tree").addEventListener("click", async () => {
     }
 });
 
-familySelect.addEventListener("change", renderMemberOptions);
+familySelect.addEventListener("change", () => {
+    selectedPath = [];
+    renderTree();
+});
 memberSearch.addEventListener("input", searchMembers);
-memberSelect.addEventListener("change", () => {
-    const family = currentFamily();
-    if (!family || !memberSelect.value) {
-        nameInput.value = "";
-        descriptionInput.value = "";
-        return;
-    }
-    const member = getAtPath(family, JSON.parse(memberSelect.value));
-    if (!member) return;
-    nameInput.value = member.name;
-    descriptionInput.value = member.description || "";
+document.getElementById("tree-back").addEventListener("click", () => {
+    if (!selectedPath.length) return;
+    selectedPath = selectedPath.slice(0, -1);
+    renderTree();
 });
-
-document.getElementById("add-member").addEventListener("click", async () => {
-    const index = Number(familySelect.value);
-    const family = currentFamily();
-    if (!family) return;
-    try {
-        const newMember = collectFormData();
-        const parent = getAtPath(family, JSON.parse(parentSelect.value));
-        if (!parent) throw new Error("Zgjidh degën ku do të shtohet anëtari.");
-        const previous = JSON.parse(JSON.stringify(family));
-        if (!Array.isArray(parent.children)) parent.children = [];
-        parent.children.push(newMember);
-        try {
-            await persistFamily(index);
-        } catch (error) {
-            families[index] = previous;
-            throw error;
-        }
-        renderMemberOptions();
-    } catch (error) {
-        showStatus(`Shtimi dështoi: ${error.message}`, true);
-    }
-});
-
-document.getElementById("update-member").addEventListener("click", async () => {
-    const index = Number(familySelect.value);
-    const family = currentFamily();
-    if (!family || !memberSelect.value) {
-        showStatus("Zgjidh një anëtar për ta ndryshuar.", true);
-        return;
-    }
-    try {
-        const path = JSON.parse(memberSelect.value);
-        const member = getAtPath(family, path);
-        if (!member) throw new Error("Anëtari i zgjedhur nuk u gjet.");
-        const updated = collectFormData();
-        const previous = JSON.parse(JSON.stringify(family));
-        member.name = updated.name;
-        member.description = updated.description;
-        try {
-            await persistFamily(index);
-        } catch (error) {
-            families[index] = previous;
-            throw error;
-        }
-        renderMemberOptions();
-    } catch (error) {
-        showStatus(`Ruajtja dështoi: ${error.message}`, true);
-    }
-});
-
-document.getElementById("delete-member").addEventListener("click", async () => {
-    const index = Number(familySelect.value);
-    const family = currentFamily();
-    if (!family || !memberSelect.value) {
-        showStatus("Zgjidh një anëtar për ta fshirë.", true);
-        return;
-    }
-    const path = JSON.parse(memberSelect.value);
-    const member = getAtPath(family, path);
-    if (!member || !window.confirm(`Të fshihet "${member.name}" dhe të gjithë pasardhësit e tij?`)) return;
-    const parent = getParentAtPath(family, path);
-    if (!parent || !Array.isArray(parent.children)) {
-        showStatus("Anëtari nuk mund të fshihet.", true);
-        return;
-    }
-    const previous = JSON.parse(JSON.stringify(family));
-    parent.children.splice(path[path.length - 1], 1);
-    try {
-        await persistFamily(index);
-        renderMemberOptions();
-    } catch (error) {
-        families[index] = previous;
-        showStatus(`Fshirja dështoi: ${error.message}`, true);
-    }
+document.getElementById("edit-current").addEventListener("click", () => openPersonEditor("edit", selectedPath));
+document.getElementById("add-current").addEventListener("click", () => openPersonEditor("add", selectedPath));
+document.getElementById("delete-current").addEventListener("click", () => deletePerson(selectedPath));
+document.getElementById("cancel-edit").addEventListener("click", closePersonEditor);
+personForm.addEventListener("submit", savePerson);
+personModal.addEventListener("click", event => {
+    if (event.target === personModal) closePersonEditor();
 });
 
 if (!isFirebaseConfigured()) {
-    showStatus("Firebase nuk është konfiguruar ende. Plotëso firebase-config.js sipas hapave të Firebase Console.", true);
+    showStatus("Firebase nuk është konfiguruar ende. Kontrollo firebase-config.js.", true);
 } else {
     loginPanel.hidden = false;
-    showStatus("Firebase është gati. Hyr me emailin e administratorit.", false);
+    showStatus("Firebase është gati. Hyr me Google.", false);
     try {
         watchAdminAuth(user => {
             const isAdmin = isAuthorizedAdmin(user);
@@ -311,27 +423,33 @@ if (!isFirebaseConfigured()) {
                 stopWatchingTrees();
                 stopWatchingTrees = null;
             }
+
             if (isAdmin) {
                 showStatus(`U kyçe si ${user.email || "administrator"}.`, false);
                 stopWatchingTrees = watchFamilyTrees(data => {
-                    families = data;
-                    if (families.length) {
+                    if (data.length) {
+                        families = data;
                         document.getElementById("import-tree").hidden = true;
                         renderFamilyOptions();
-                        searchMembers();
                         showStatus("Të dhënat e trungut u ngarkuan nga Firebase.", false);
-                    } else {
-                        document.getElementById("import-tree").hidden = false;
-                        families = window.getFamilyTreeData();
-                        renderFamilyOptions();
-                        searchMembers();
-                        showStatus("Firebase është bosh. Përdor butonin e importit për të ruajtur trungun ekzistues.", false);
+                        return;
                     }
+
+                    document.getElementById("import-tree").hidden = false;
+                    if (typeof window.getFamilyTreeData !== "function") {
+                        families = [];
+                        renderFamilyOptions();
+                        showStatus("Përditëso script.js në faqen e publikuar për të ngarkuar trungun ekzistues.", true);
+                        return;
+                    }
+                    families = window.getFamilyTreeData();
+                    renderFamilyOptions();
+                    showStatus("Firebase është bosh. Ngarko trungun ekzistues për të filluar.", false);
                 }, error => showStatus(`Nuk u lexuan të dhënat: ${error.message}`, true));
             } else if (user) {
                 showStatus("Kjo llogari nuk është administratore. Hyr me jeton.elezi01@gmail.com.", true);
             } else {
-                showStatus("Hyr me emailin e administratorit.", false);
+                showStatus("Hyr me Google për të administruar trungun.", false);
             }
         });
     } catch (error) {
