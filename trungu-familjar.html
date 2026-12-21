@@ -386,7 +386,16 @@
         try {
             if (isFirebaseConfigured()) {
                 watchFamilyTrees(families => {
-                    if (families.length) window.replaceFamilyTreeData(families);
+                    if (!families.length) return;
+
+                    const originalFamilies = window.getFamilyTreeData();
+                    const cloudByName = new Map(families.map(family => [family.name, family]));
+                    const merged = originalFamilies.map(family => cloudByName.get(family.name) || family);
+                    const originalNames = new Set(originalFamilies.map(family => family.name));
+                    families.forEach(family => {
+                        if (!originalNames.has(family.name)) merged.push(family);
+                    });
+                    window.replaceFamilyTreeData(merged);
                 }, error => {
                     status.hidden = false;
                     status.textContent = `Të dhënat online nuk u ngarkuan: ${error.message}. Po shfaqet versioni i ruajtur në faqe.`;
