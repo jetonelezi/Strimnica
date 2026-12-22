@@ -17,6 +17,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { adminEmail, firebaseConfig } from "./firebase-config.js";
 
+const previousFamilyName = "Ardhacakë të tjerë";
+const currentFamilyName = "Familje të tjera";
+
 const configIsReady = Object.values(firebaseConfig).every(value =>
     typeof value === "string" && value.length > 0 && !value.startsWith("PASTE_")
 );
@@ -30,8 +33,19 @@ function getServices() {
     return { auth: getAuth(app), db: getFirestore(app) };
 }
 
+function canonicalFamilyName(name) {
+    return name === previousFamilyName ? currentFamilyName : name;
+}
+
+function canonicalizeFamily(family) {
+    const name = canonicalFamilyName(family.name);
+    return name === family.name ? family : { ...family, name };
+}
+
 function familyDocumentId(name) {
-    const id = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    const canonicalName = canonicalFamilyName(name);
+    const stableName = canonicalName === currentFamilyName ? previousFamilyName : canonicalName;
+    const id = stableName.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     if (!id) throw new Error("Emri i familjes nuk mund të përdoret si ID në Firebase.");
     return id;
@@ -42,11 +56,16 @@ export function isFirebaseConfigured() {
 }
 
 export function mergeFamilyTrees(localFamilies, cloudFamilies) {
-    const cloudByName = new Map(cloudFamilies.map(family => [family.name, family]));
-    const merged = localFamilies.map(family => cloudByName.get(family.name) || family);
-    const localNames = new Set(localFamilies.map(family => family.name));
-    cloudFamilies.forEach(family => {
-        if (!localNames.has(family.name)) merged.push(family);
+    const local = localFamilies.map(canonicalizeFamily);
+    const cloud = cloudFamilies.map(canonicalizeFamily);
+    const cloudByName = new Map(cloud.map(family => [family.name, family]));
+    const merged = local.map(family => cloudByName.get(family.name) || family);
+    const mergedNames = new Set(merged.map(family => family.name));
+    cloud.forEach(family => {
+        if (!mergedNames.has(family.name)) {
+            merged.push(family);
+            mergedNames.add(family.name);
+        }
     });
     return merged;
 }
@@ -61,7 +80,7 @@ export function watchFamilyTrees(onData, onError) {
         const families = snapshot.docs
             .map(item => item.data())
             .sort((a, b) => (a.order || 0) - (b.order || 0))
-            .map(({ order, ...family }) => family);
+            .map(({ order, ...family }) => canonicalizeFamily(family));
         onData(families);
     }, onError);
 }
