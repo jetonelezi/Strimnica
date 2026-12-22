@@ -2676,7 +2676,7 @@ const FAMILJET_MADHE = [
 
 
 {
-      name: "Ardhacakë të tjerë",
+      name: "Familje të tjera",
       description:"Strimnica gjatë këtij shekulli ka qenë joshëse për një pjesë të konsiderueshme të qytetarëve, që kanë ardhur prej fshatrave të afërta.",
       children:[
         {name:"Familja e Mulla Eminit", description:" Familja e Mulla Eminit ka prejardhje nga beogradi, ku Mulla Emini ka ushtruar veprimatri fetare. Këtë familje si edhe 'mjaft shumë shqiptarë myslimanë e të tjerë më 1883 Millosh Obrenoviqi i pat larguar  nga ky sanxhal... '",
