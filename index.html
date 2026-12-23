@@ -118,6 +118,35 @@
         .footer-link:hover { color: var(--accent); }
 
         /* Mobile Adjustments */
+        /* Dizajn i përmirësuar për qasjen kryesore */
+        .quick-access { margin-top: 0; padding-top: 46px; padding-bottom: 70px; }
+        .grid-container { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+        .info-card {
+            min-height: 230px;
+            border: 1px solid #edf0ee;
+            border-radius: 18px;
+            box-shadow: 0 12px 35px rgba(27, 62, 45, .08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px 26px;
+        }
+        .info-card.highlight { border: 2px solid #27ae60; }
+        .info-card:hover { box-shadow: 0 18px 45px rgba(27, 62, 45, .14); }
+        .latest-news-section { max-width: 1100px; margin: 36px auto -20px; padding: 0 20px; }
+        .latest-news-title { display: flex; align-items: end; justify-content: space-between; margin-bottom: 16px; }
+        .latest-news-title h2 { font-size: 1.7rem; }
+        .latest-news-title a { color: #218c54; font-weight: 800; text-decoration: none; }
+        .latest-news-feature { display: grid; grid-template-columns: minmax(260px, 1.15fr) 1fr; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.10); border: 1px solid #edf0ee; }
+        .latest-news-feature.no-image { grid-template-columns: 1fr; }
+        .latest-news-image { width: 100%; min-height: 290px; height: 100%; object-fit: cover; }
+        .latest-news-feature.no-image .latest-news-image { display: none; }
+        .latest-news-body { padding: 32px; display: flex; flex-direction: column; justify-content: center; }
+        .latest-news-category { color: #218c54; font-size: .78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+        .latest-news-body h3 { font-size: 1.65rem; line-height: 1.25; margin: 10px 0; }
+        .latest-news-body p { color: #666; margin-bottom: 18px; white-space: pre-line; }
+        .latest-news-body a { color: #218c54; font-weight: 900; text-decoration: none; }
+
         @media (max-width: 768px) {
             .sticky-sponsor {
                 bottom: 15px;
@@ -129,15 +158,21 @@
             .sticky-logo-container { height: 60px; }
             .sticky-logo { transform: scale(1.3); }
             .sticky-label { font-size: 10px; margin-bottom: 10px; }
+            .grid-container { grid-template-columns: 1fr; }
+            .quick-access { padding: 35px 16px 50px; }
+            .info-card { min-height: 210px; }
+            .latest-news-feature { grid-template-columns: 1fr; }
+            .latest-news-image { min-height: 210px; height: 210px; }
+            .latest-news-body { padding: 24px 20px; }
         }
     </style>
 </head>
 <body>
 
-    <a href="https://www.jetonelezi.com" class="sticky-sponsor" target="_blank">
-        <span class="sticky-label">Sponsoruar nga</span>
+    <a href="#" class="sticky-sponsor">
+        <span class="sticky-label">Sponsorët tanë</span>
         <div class="sticky-logo-container">
-            <img src="foto/VIDEO LOGO.png" alt="Sponsor Logo" class="sticky-logo">
+            <img src="Logo/Logo Infinity.png" alt="Infinity Production" class="sticky-logo">
         </div>
     </a>
 
@@ -153,9 +188,10 @@
             <li><a href="lajme.html">Lajme</a></li>
             <li><a href="historia.html">Histori</a></li>
             <li><a href="bizneset.html">Bizneset Lokale</a></li>
+            <li><a href="bashkesia.html">Bashkesia Lokale</a></li>
+            <li><a href="odbori-xhamise.html">Odbori i Xhamise</a></li>
             <li><a href="shkolla.html">Shkolla Fillore</a></li>
             <li><a href="klubi.html">KF.Mergimtari</a></li>
-            <li><a href="galeria.html">Foto</a></li>
             <li><a href="kontakt.html">Kontakt</a></li>
         </ul>
     </nav>
@@ -166,6 +202,14 @@
             <p>Një vend ku historia takon të ardhmen. Eksploroni rrënjët dhe zhvillimet e fundit të fshatit tonë.</p>
         </div>
     </header>
+
+    <section class="latest-news-section" id="latest-news-section" hidden>
+        <div class="latest-news-title">
+            <h2>Lajmi i Fundit i Publikuar</h2>
+            <a href="lajme.html">Të gjitha lajmet →</a>
+        </div>
+        <article class="latest-news-feature" id="latest-news-feature"></article>
+    </section>
 
     <section class="quick-access">
         <div class="grid-container">
@@ -182,10 +226,22 @@
                 <a href="trungu-familjar.html" class="read-more">Kërko emrin →</a>
             </div>
             <div class="info-card">
-                <div class="icon">📸</div>
-                <h3>Galeria e Fotove</h3>
-                <p>Momente të kapura ndër vite, nga natyra te festat tona.</p>
-                <a href="galeria.html" class="read-more">Shiko fotot →</a>
+                <div class="icon">💼</div>
+                <h3>Bizneset Lokale</h3>
+                <p>Zbuloni kompanitë dhe shërbimet që operojnë në fshatin tonë.</p>
+                <a href="bizneset.html" class="read-more">Shiko listën →</a>
+            </div>
+            <div class="info-card">
+                <div class="icon">🤝</div>
+                <h3>Bashkesia Lokale</h3>
+                <p>Njoftime, iniciativat dhe aktivitetet e bashkësisë sonë lokale.</p>
+                <a href="bashkesia.html" class="read-more">Shiko aktivitetet →</a>
+            </div>
+            <div class="info-card">
+                <div class="icon">🕌</div>
+                <h3>Odbori i Xhamisë</h3>
+                <p>Anëtarët, aktivitetet dhe njoftimet e odës së xhamisë sonë.</p>
+                <a href="odbori-xhamise.html" class="read-more">Mëso më shumë →</a>
             </div>
             <div class="info-card">
                 <div class="icon">📜</div>
@@ -198,12 +254,6 @@
                 <h3>SHF "Ibrahim Temo"</h3>
                 <p>Vatra e diturisë ku gjenerata të tëra formuan hapat e tyre të parë drejt dijes.</p>
                 <a href="shkolla.html" class="read-more">Mëso më shumë →</a>
-            </div>
-            <div class="info-card">
-                <div class="icon">💼</div>
-                <h3>Bizneset Lokale</h3>
-                <p>Zbuloni kompanitë dhe shërbimet që operojnë në fshatin tonë.</p>
-                <a href="bizneset.html" class="read-more">Shiko listën →</a>
             </div>
             <div class="info-card">
                 <div class="icon">⚽</div>
@@ -221,10 +271,10 @@
     </section>
 
     <section class="sponsors-section">
-        <h4 class="sponsors-title">Partnerët tanë:</h4>
+        <h4 class="sponsors-title">Sponsorët tanë:</h4>
         <div class="sponsors-container">
-            <a href="https://www.jetonelezi.com" class="sponsor-item" target="_blank">
-                <img src="foto/logo-jeton.png" alt="Sponsor" class="sponsor-logo-bottom">
+            <a href="#" class="sponsor-item">
+                <img src="Logo/Logo Infinity.png" alt="Infinity Production" class="sponsor-logo-bottom">
             </a>
         </div>
     </section>
@@ -243,6 +293,51 @@
         function toggleMenu() {
             document.getElementById('navLinks').classList.toggle('active');
         }
+    </script>
+    <script type="module">
+        import { watchNews } from "./family-cloud.js";
+
+        const section = document.getElementById("latest-news-section");
+        const feature = document.getElementById("latest-news-feature");
+
+        function formatDate(news) {
+            const value = news.createdAt?.toMillis ? news.createdAt.toMillis() : Date.parse(news.date || news.createdAt || "");
+            if (!Number.isFinite(value)) return "";
+            return new Intl.DateTimeFormat("sq-AL", { day: "numeric", month: "long", year: "numeric" }).format(value);
+        }
+
+        watchNews(items => {
+            if (!items.length) return;
+            const news = items[0];
+            feature.replaceChildren();
+            feature.classList.toggle("no-image", !news.imageUrls || news.imageUrls.length === 0);
+
+            if (news.imageUrls && news.imageUrls.length) {
+                const image = document.createElement("img");
+                image.className = "latest-news-image";
+                image.src = news.imageUrls[0];
+                image.alt = news.title;
+                feature.appendChild(image);
+            }
+
+            const body = document.createElement("div");
+            body.className = "latest-news-body";
+            const category = document.createElement("span");
+            category.className = "latest-news-category";
+            category.textContent = `${news.category || "Lajmet e Fundit"} · ${formatDate(news)}`;
+            const title = document.createElement("h3");
+            title.textContent = news.title;
+            const text = document.createElement("p");
+            text.textContent = news.text.length > 220 ? `${news.text.slice(0, 220)}…` : news.text;
+            const link = document.createElement("a");
+            link.href = "lajme.html";
+            link.textContent = "Lexo lajmin →";
+            body.append(category, title, text, link);
+            feature.appendChild(body);
+            section.hidden = false;
+        }, () => {
+            section.hidden = true;
+        });
     </script>
 </body>
 </html>
