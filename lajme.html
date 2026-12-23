@@ -69,6 +69,8 @@
         .news-date { color: var(--text-gray); font-size: 0.85rem; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
         .news-title { font-size: 1.3rem; margin-bottom: 12px; color: var(--dark); font-weight: 800; line-height: 1.3; }
         .news-excerpt { color: var(--text-gray); font-size: 0.95rem; margin-bottom: 20px; flex-grow: 1; }
+        .news-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .news-gallery img { width: 100%; height: 220px; object-fit: cover; border-radius: 10px; }
 
         .btn-read {
             text-decoration: none; color: white; background: var(--accent);
@@ -136,28 +138,13 @@
         <p>Informacionet e fundit mbi aktivitetet dhe ngjarjet në Strimnicë.</p>
     </header>
 
-    <a href="https://www.jetonelezi.com" class="sticky-sponsor" target="_blank">
-        <span class="sticky-label">Sponsoruar nga</span>
-        <img src="foto/VIDEO LOGO.png" alt="Sponsor Logo" class="sticky-logo">
+    <a href="#" class="sticky-sponsor">
+        <span class="sticky-label">Sponsorët tanë</span>
+        <img src="Logo/Logo Infinity.png" alt="Infinity Production" class="sticky-logo">
     </a>
 
     <div class="container">
         <div class="news-grid">
-
-            <article class="news-card">
-                <div class="news-img-container">
-                    <img src="foto\bajrami.png" alt="Fiter Bajrami" class="news-img">
-                </div>
-                <div class="news-content">
-                    <span class="news-category cat-urgent">Njoftim Me Rëndësi</span>
-                    <span class="news-date">📅 20 Mars, 2026</span>
-                    <h2 class="news-title">Njoftim për Faljen e Namazit të Fitër Bajramit</h2>
-                    <p class="news-excerpt">Njoftojmë të gjithë besimtarët e fshatit Strimnicë se falja namazit të sabahut do te jetë në ora: 05:06 , ndërsa namazi i Fitër Bajramit do të bëhet nesër në orën 06:20 .</p>
-                    <a href="https://www.facebook.com/share/p/18PaHz3RTM/" class="btn-read">Lexo njoftimin e plotë</a>
-                </div>
-            </article>
-
-        
 
         </div>
     </div>
@@ -172,5 +159,64 @@
         </div>
     </footer>
 
+    <script type="module">
+        import { watchNews } from "./family-cloud.js";
+
+        const grid = document.querySelector(".news-grid");
+
+        function formatDate(news) {
+            const value = news.createdAt?.toMillis ? news.createdAt.toMillis() : Date.parse(news.date || news.createdAt || "");
+            if (!Number.isFinite(value)) return "E sapo publikuar";
+            return new Intl.DateTimeFormat("sq-AL", { day: "numeric", month: "long", year: "numeric" }).format(value);
+        }
+
+        watchNews(items => {
+            grid.replaceChildren();
+            if (!items.length) {
+                const empty = document.createElement("h2");
+                empty.textContent = "Nuk ka ende lajme të publikuara.";
+                grid.appendChild(empty);
+                return;
+            }
+
+            items.forEach(news => {
+                const card = document.createElement("article");
+                card.className = "news-card";
+
+                const images = Array.isArray(news.imageUrls) ? news.imageUrls : [];
+                if (images.length) {
+                    const gallery = document.createElement("div");
+                    gallery.className = "news-gallery";
+                    images.forEach((url, index) => {
+                        const image = document.createElement("img");
+                        image.src = url;
+                        image.alt = `${news.title} - foto ${index + 1}`;
+                        gallery.appendChild(image);
+                    });
+                    card.appendChild(gallery);
+                }
+
+                const content = document.createElement("div");
+                content.className = "news-content";
+                const category = document.createElement("span");
+                category.className = "news-category";
+                category.textContent = news.category || "Lajmet e Fundit";
+                const date = document.createElement("span");
+                date.className = "news-date";
+                date.textContent = `📅 ${formatDate(news)}`;
+                const title = document.createElement("h2");
+                title.className = "news-title";
+                title.textContent = news.title;
+                const text = document.createElement("p");
+                text.className = "news-excerpt";
+                text.textContent = news.text;
+                content.append(category, date, title, text);
+                card.appendChild(content);
+                grid.appendChild(card);
+            });
+        }, error => {
+            grid.innerHTML = `<h2 style="text-align:center">Lajmet nuk u ngarkuan: ${error.message}</h2>`;
+        });
+    </script>
 </body>
 </html>
