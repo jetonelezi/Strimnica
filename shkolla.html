@@ -199,13 +199,20 @@
             border-radius: 16px;
             background: var(--white);
             box-shadow: 0 7px 20px rgba(29,55,43,.045);
+            color: inherit;
+            font: inherit;
             text-align: center;
+            cursor: pointer;
             transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
         }
         .class-card:hover {
             transform: translateY(-4px);
             border-color: #9dcbb5;
             box-shadow: 0 12px 26px rgba(29,55,43,.10);
+        }
+        .class-card:focus-visible, .dialog-close:focus-visible, .teacher-switch button:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 3px;
         }
         .class-code {
             color: var(--green-dark);
@@ -261,6 +268,138 @@
             color: #675a3e;
             font-size: .92rem;
         }
+        .data-panel {
+            padding: clamp(22px, 4vw, 34px);
+            border: 1px solid #e5ebe6;
+            border-radius: 20px;
+            background: var(--white);
+            box-shadow: 0 9px 26px rgba(29,55,43,.05);
+        }
+        .data-panel h3 {
+            margin: 0 0 8px;
+            color: var(--green-dark);
+            font-family: "Manrope", sans-serif;
+        }
+        .data-panel > p { margin: 0; color: var(--muted); }
+        .demo-alert {
+            margin: 0 0 18px;
+            padding: 12px 15px;
+            border: 1px solid #f0d99c;
+            border-radius: 12px;
+            background: #fff8e6;
+            color: #69501b;
+            font-size: .88rem;
+        }
+        .teacher-switch {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 20px 0;
+        }
+        .teacher-switch button {
+            padding: 10px 15px;
+            border: 1px solid #dce7df;
+            border-radius: 9px;
+            background: white;
+            color: var(--green-dark);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .teacher-switch button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: white; }
+        .empty-state {
+            padding: 20px;
+            border: 1px dashed #cbd9ce;
+            border-radius: 13px;
+            background: #fbfdfb;
+            color: var(--muted);
+        }
+        .subject-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .subject-chip {
+            padding: 9px 13px;
+            border: 1px solid #dcebe1;
+            border-radius: 999px;
+            background: var(--mint);
+            color: var(--green-dark);
+            font-size: .88rem;
+            font-weight: 700;
+        }
+        .archive-select {
+            width: min(100%, 380px);
+            margin: 18px 0;
+            padding: 12px 14px;
+            border: 1px solid #dce7df;
+            border-radius: 10px;
+            background: #f5f7f5;
+            color: var(--muted);
+            font: inherit;
+        }
+        .school-history { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .detail-dialog {
+            width: min(950px, calc(100vw - 24px));
+            max-height: min(88vh, 850px);
+            padding: 0;
+            overflow: auto;
+            border: 0;
+            border-radius: 20px;
+            color: var(--ink);
+            box-shadow: 0 25px 90px rgba(8,30,22,.35);
+        }
+        .detail-dialog::backdrop { background: rgba(8,30,22,.66); backdrop-filter: blur(4px); }
+        .dialog-content { padding: clamp(20px, 4vw, 34px); }
+        .dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+        .dialog-header h2 {
+            margin: 0;
+            color: var(--green-dark);
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+        }
+        .dialog-header p { margin: 4px 0 0; color: var(--muted); }
+        .dialog-close {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border: 1px solid #dce7df;
+            border-radius: 50%;
+            background: white;
+            color: var(--green-dark);
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+        .dialog-summary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0;
+        }
+        .student-count {
+            padding: 10px 14px;
+            border-radius: 11px;
+            background: var(--mint);
+            color: var(--green-dark);
+            font-weight: 800;
+        }
+        .role-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 24px; }
+        .role-card { padding: 13px; border: 1px solid #e4ebe5; border-radius: 12px; background: #fbfdfb; }
+        .role-card span { display: block; color: var(--muted); font-size: .76rem; font-weight: 700; }
+        .role-card strong { display: block; margin-top: 4px; color: var(--green-dark); font-size: .9rem; }
+        .table-wrap { overflow-x: auto; border: 1px solid #e4ebe5; border-radius: 12px; }
+        .student-table { width: 100%; border-collapse: collapse; min-width: 610px; }
+        .student-table th, .student-table td { padding: 12px; border-bottom: 1px solid #e9eee9; text-align: left; }
+        .student-table th { background: #f1f7f2; color: var(--green-dark); font-size: .82rem; }
+        .student-table td { color: var(--muted); font-size: .88rem; }
+        .photo-placeholder {
+            display: inline-grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--mint);
+            color: var(--green);
+            font-size: .7rem;
+            font-weight: 800;
+        }
         footer {
             padding: 34px 22px;
             background: var(--green-dark);
@@ -271,6 +410,8 @@
         @media (max-width: 850px) {
             .class-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .feature-grid { grid-template-columns: 1fr; }
+            .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .school-history { grid-template-columns: 1fr; }
         }
         @media (max-width: 600px) {
             .navbar { padding: 12px 16px; }
@@ -283,6 +424,7 @@
             .welcome-card { grid-template-columns: 1fr; }
             .class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
             .class-card { min-height: 92px; }
+            .role-grid { grid-template-columns: 1fr 1fr; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -329,63 +471,193 @@
             <div class="section-heading">
                 <span class="section-kicker">Viti shkollor</span>
                 <h2>Paralelet aktive</h2>
-                <p>Nga klasa e parë deri në klasën e nëntë, me dy paralele për secilën klasë.</p>
+                <p>Zgjidh një paralele për të parë pamjen e klasës dhe informacionin që do të plotësohet.</p>
             </div>
             <div class="class-grid" aria-label="Paralelet nga klasa e parë deri në të nëntën">
-                <article class="class-card"><span class="class-code">I-1</span><span class="class-label">Klasa e parë</span></article>
-                <article class="class-card"><span class="class-code">I-2</span><span class="class-label">Klasa e parë</span></article>
-                <article class="class-card"><span class="class-code">II-1</span><span class="class-label">Klasa e dytë</span></article>
-                <article class="class-card"><span class="class-code">II-2</span><span class="class-label">Klasa e dytë</span></article>
-                <article class="class-card"><span class="class-code">III-1</span><span class="class-label">Klasa e tretë</span></article>
-                <article class="class-card"><span class="class-code">III-2</span><span class="class-label">Klasa e tretë</span></article>
-                <article class="class-card"><span class="class-code">IV-1</span><span class="class-label">Klasa e katërt</span></article>
-                <article class="class-card"><span class="class-code">IV-2</span><span class="class-label">Klasa e katërt</span></article>
-                <article class="class-card"><span class="class-code">V-1</span><span class="class-label">Klasa e pestë</span></article>
-                <article class="class-card"><span class="class-code">V-2</span><span class="class-label">Klasa e pestë</span></article>
-                <article class="class-card"><span class="class-code">VI-1</span><span class="class-label">Klasa e gjashtë</span></article>
-                <article class="class-card"><span class="class-code">VI-2</span><span class="class-label">Klasa e gjashtë</span></article>
-                <article class="class-card"><span class="class-code">VII-1</span><span class="class-label">Klasa e shtatë</span></article>
-                <article class="class-card"><span class="class-code">VII-2</span><span class="class-label">Klasa e shtatë</span></article>
-                <article class="class-card"><span class="class-code">VIII-1</span><span class="class-label">Klasa e tetë</span></article>
-                <article class="class-card"><span class="class-code">VIII-2</span><span class="class-label">Klasa e tetë</span></article>
-                <article class="class-card"><span class="class-code">IX-1</span><span class="class-label">Klasa e nëntë</span></article>
-                <article class="class-card"><span class="class-code">IX-2</span><span class="class-label">Klasa e nëntë</span></article>
+                <button class="class-card" type="button" data-class="I-1" aria-haspopup="dialog"><span class="class-code">I-1</span><span class="class-label">Klasa e parë</span></button>
+                <button class="class-card" type="button" data-class="I-2" aria-haspopup="dialog"><span class="class-code">I-2</span><span class="class-label">Klasa e parë</span></button>
+                <button class="class-card" type="button" data-class="II-1" aria-haspopup="dialog"><span class="class-code">II-1</span><span class="class-label">Klasa e dytë</span></button>
+                <button class="class-card" type="button" data-class="II-2" aria-haspopup="dialog"><span class="class-code">II-2</span><span class="class-label">Klasa e dytë</span></button>
+                <button class="class-card" type="button" data-class="III-1" aria-haspopup="dialog"><span class="class-code">III-1</span><span class="class-label">Klasa e tretë</span></button>
+                <button class="class-card" type="button" data-class="III-2" aria-haspopup="dialog"><span class="class-code">III-2</span><span class="class-label">Klasa e tretë</span></button>
+                <button class="class-card" type="button" data-class="IV-1" aria-haspopup="dialog"><span class="class-code">IV-1</span><span class="class-label">Klasa e katërt</span></button>
+                <button class="class-card" type="button" data-class="IV-2" aria-haspopup="dialog"><span class="class-code">IV-2</span><span class="class-label">Klasa e katërt</span></button>
+                <button class="class-card" type="button" data-class="V-1" aria-haspopup="dialog"><span class="class-code">V-1</span><span class="class-label">Klasa e pestë</span></button>
+                <button class="class-card" type="button" data-class="V-2" aria-haspopup="dialog"><span class="class-code">V-2</span><span class="class-label">Klasa e pestë</span></button>
+                <button class="class-card" type="button" data-class="VI-1" aria-haspopup="dialog"><span class="class-code">VI-1</span><span class="class-label">Klasa e gjashtë</span></button>
+                <button class="class-card" type="button" data-class="VI-2" aria-haspopup="dialog"><span class="class-code">VI-2</span><span class="class-label">Klasa e gjashtë</span></button>
+                <button class="class-card" type="button" data-class="VII-1" aria-haspopup="dialog"><span class="class-code">VII-1</span><span class="class-label">Klasa e shtatë</span></button>
+                <button class="class-card" type="button" data-class="VII-2" aria-haspopup="dialog"><span class="class-code">VII-2</span><span class="class-label">Klasa e shtatë</span></button>
+                <button class="class-card" type="button" data-class="VIII-1" aria-haspopup="dialog"><span class="class-code">VIII-1</span><span class="class-label">Klasa e tetë</span></button>
+                <button class="class-card" type="button" data-class="VIII-2" aria-haspopup="dialog"><span class="class-code">VIII-2</span><span class="class-label">Klasa e tetë</span></button>
+                <button class="class-card" type="button" data-class="IX-1" aria-haspopup="dialog"><span class="class-code">IX-1</span><span class="class-label">Klasa e nëntë</span></button>
+                <button class="class-card" type="button" data-class="IX-2" aria-haspopup="dialog"><span class="class-code">IX-2</span><span class="class-label">Klasa e nëntë</span></button>
             </div>
         </section>
 
-        <section class="section" id="jeta-shkollore">
+        <section class="section" id="gjeneratat">
             <div class="section-heading">
-                <span class="section-kicker">Njih shkollën</span>
-                <h2>Historia, njerëzit dhe mësimi</h2>
-                <p>Po përgatisim hapësirë për të ruajtur historinë e shkollës dhe për të prezantuar komunitetin e saj.</p>
+                <span class="section-kicker">Arkivi i shkollës</span>
+                <h2>Gjeneratat ndër vite</h2>
+                <p>Zgjidh vitin e diplomimit për të parë gjeneratën, pasi të plotësohen vitet dhe materialet e sakta.</p>
             </div>
-            <div class="feature-grid">
-                <article class="feature-card" id="gjeneratat">
-                    <div class="feature-icon" aria-hidden="true">📚</div>
-                    <h3>Gjeneratat ndër vite</h3>
-                    <p>Arkiv me vitet shkollore dhe fotografi të gjeneratave të kaluara.</p>
-                    <span class="coming-label">Vitet dhe fotografitë do të shtohen</span>
-                </article>
-                <article class="feature-card" id="arsimtaret">
-                    <div class="feature-icon" aria-hidden="true">👩‍🏫</div>
-                    <h3>Arsimtarët</h3>
-                    <p>Prezantim i stafit mësimor dhe kontributit të tyre në shkollë.</p>
-                    <span class="coming-label">Emrat do të shtohen pas konfirmimit</span>
-                </article>
-                <article class="feature-card" id="lendet">
-                    <div class="feature-icon" aria-hidden="true">✏️</div>
-                    <h3>Lëndët mësimore</h3>
-                    <p>Përmbledhje e lëndëve dhe aktiviteteve mësimore për nxënësit.</p>
-                    <span class="coming-label">Përmbajtja do të plotësohet</span>
-                </article>
+            <div class="data-panel">
+                <h3>Gjeneratat e diplomuara</h3>
+                <select class="archive-select" aria-label="Viti i diplomimit" disabled>
+                    <option>Vitet e diplomimit do të shtohen pas konfirmimit</option>
+                </select>
+                <div class="empty-state">Për këtë arkiv do të shtohen vitet, fotografitë dhe informacionet e konfirmuara të gjeneratave.</div>
             </div>
-            <p class="closing-note">Për ta pasuruar këtë faqe me histori të sakta, fotografi dhe emra të konfirmuar, mund të dërgohen materialet që dëshironi të publikohen.</p>
         </section>
+
+        <section class="section" id="arsimtaret">
+            <div class="section-heading">
+                <span class="section-kicker">Stafi mësimor</span>
+                <h2>Arsimtarët</h2>
+                <p>Prezantimi i arsimtarëve aktualë dhe atyre që kanë kontribuar ndër vite.</p>
+            </div>
+            <div class="data-panel">
+                <div class="teacher-switch" role="group" aria-label="Zgjidh arsimtarët për shfaqje">
+                    <button type="button" data-teacher-view="current" aria-pressed="true">Arsimtarët aktualë</button>
+                    <button type="button" data-teacher-view="former" aria-pressed="false">Arsimtarët e kaluar</button>
+                </div>
+                <div class="empty-state" id="current-teachers">
+                    Lista e arsimtarëve aktualë do të shfaqet pasi të konfirmohen emrat dhe rolet.
+                </div>
+                <div class="empty-state" id="former-teachers" hidden>
+                    Lista e arsimtarëve të kaluar do të plotësohet me emrat dhe vitet përkatëse.
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="lendet">
+            <div class="section-heading">
+                <span class="section-kicker">Programi mësimor</span>
+                <h2>Lëndët mësimore</h2>
+                <p>Një pamje paraprake e lëndëve; përmbajtja e saktë mund të ndryshojë sipas klasës.</p>
+            </div>
+            <div class="data-panel">
+                <h3>Lëndët që do të prezantohen</h3>
+                <div class="subject-list">
+                    <span class="subject-chip">Gjuhë shqipe</span>
+                    <span class="subject-chip">Matematikë</span>
+                    <span class="subject-chip">Informatikë</span>
+                    <span class="subject-chip">Gjuhë angleze</span>
+                    <span class="subject-chip">Histori</span>
+                    <span class="subject-chip">Gjeografi</span>
+                    <span class="subject-chip">Biologji</span>
+                    <span class="subject-chip">Fizikë</span>
+                    <span class="subject-chip">Kimi</span>
+                    <span class="subject-chip">Edukatë fizike</span>
+                    <span class="subject-chip">Art figurativ</span>
+                    <span class="subject-chip">Muzikë</span>
+                </div>
+                <p style="margin-top: 16px;">Lista përfundimtare do të kontrollohet sipas planit mësimor të shkollës.</p>
+            </div>
+        </section>
+
+        <section class="section" id="kryesia">
+            <div class="section-heading">
+                <span class="section-kicker">Organizimi i shkollës</span>
+                <h2>Kryesia e shkollës</h2>
+                <p>Njohja me udhëheqjen dhe organet drejtuese të shkollës.</p>
+            </div>
+            <div class="data-panel">
+                <div class="empty-state">Emrat, rolet dhe periudhat e kryesisë aktuale do të shtohen pasi të konfirmohen nga shkolla.</div>
+            </div>
+        </section>
+
+        <section class="section" id="historia">
+            <div class="section-heading">
+                <span class="section-kicker">Kujtesa jonë</span>
+                <h2>Historia e shkollës</h2>
+                <p>Një arkiv i historisë së shkollës dhe i kryesive që kanë shërbyer ndër vite.</p>
+            </div>
+            <div class="school-history">
+                <article class="data-panel">
+                    <h3>Historia e SHF “Ibrahim Temo”</h3>
+                    <p>Historia, momentet e rëndësishme dhe fotografitë do të shtohen pasi të mblidhen e të verifikohen materialet.</p>
+                </article>
+                <article class="data-panel">
+                    <h3>Kryesitë e mëparshme</h3>
+                    <p>Emrat e kryesive të mëparshme dhe vitet përkatëse do të publikohen pasi të konfirmohen.</p>
+                </article>
+            </div>
+        </section>
+
+        <p class="closing-note">Kjo është pamje demonstrimi. Emrat, fotografitë dhe të dhënat e nxënësve ose prindërve nuk publikohen këtu; për to duhet portal me hyrje të autorizuar dhe leje përkatëse.</p>
     </main>
+
+    <dialog class="detail-dialog" id="class-dialog" aria-labelledby="dialog-class-code">
+        <div class="dialog-content">
+            <div class="dialog-header">
+                <div>
+                    <span class="section-kicker">Detajet e paraleles</span>
+                    <h2 id="dialog-class-code">I-1</h2>
+                    <p>Informacioni shfaqet këtu pasi të konfirmohet dhe të jetë i mbrojtur.</p>
+                </div>
+                <button class="dialog-close" type="button" aria-label="Mbyll dritaren">&times;</button>
+            </div>
+            <div class="demo-alert">Pamje demonstrimi — rreshtat më poshtë janë fusha shembull, jo të dhëna reale. Lista me emra, prindër dhe fotografi duhet të jetë vetëm në portal të autorizuar.</div>
+            <div class="dialog-summary">
+                <span class="student-count">Numri i nxënësve: —</span>
+                <span class="class-label">Numri real plotësohet pas verifikimit.</span>
+            </div>
+            <h3>Kujdestaria dhe përfaqësuesit e klasës</h3>
+            <div class="role-grid">
+                <div class="role-card"><span>Kujdestari i klasës</span><strong>Plotësohet pas konfirmimit</strong></div>
+                <div class="role-card"><span>Kryetari i klasës</span><strong>Plotësohet pas konfirmimit</strong></div>
+                <div class="role-card"><span>Sekretari</span><strong>Plotësohet pas konfirmimit</strong></div>
+                <div class="role-card"><span>Arkëtari</span><strong>Plotësohet pas konfirmimit</strong></div>
+            </div>
+            <h3>Lista e nxënësve</h3>
+            <div class="table-wrap">
+                <table class="student-table">
+                    <thead>
+                        <tr><th>Nr. ditar</th><th>Foto</th><th>Emri dhe mbiemri</th><th>Emri i prindit</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td><span class="photo-placeholder">Foto</span></td><td>Emri Mbiemri</td><td>Emri i prindit</td></tr>
+                        <tr><td>2</td><td><span class="photo-placeholder">Foto</span></td><td>Emri Mbiemri</td><td>Emri i prindit</td></tr>
+                        <tr><td>3</td><td><span class="photo-placeholder">Foto</span></td><td>Emri Mbiemri</td><td>Emri i prindit</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <h3 style="margin-top: 22px;">Lëndët e paraleles</h3>
+            <div class="empty-state">Lëndët për këtë paralele plotësohen sipas planit mësimor të klasës.</div>
+        </div>
+    </dialog>
 
     <footer>
         <p>SHF “Ibrahim Temo” · Strimnicë · © 2026</p>
     </footer>
+    <script>
+        const classDialog = document.getElementById("class-dialog");
+        const classCode = document.getElementById("dialog-class-code");
+        const closeDialogButton = classDialog.querySelector(".dialog-close");
+
+        document.querySelectorAll(".class-card").forEach(button => {
+            button.addEventListener("click", () => {
+                classCode.textContent = button.dataset.class;
+                classDialog.showModal();
+            });
+        });
+
+        closeDialogButton.addEventListener("click", () => classDialog.close());
+        classDialog.addEventListener("click", event => {
+            if (event.target === classDialog) classDialog.close();
+        });
+
+        document.querySelectorAll("[data-teacher-view]").forEach(button => {
+            button.addEventListener("click", () => {
+                const showCurrent = button.dataset.teacherView === "current";
+                document.querySelector('[data-teacher-view="current"]').setAttribute("aria-pressed", String(showCurrent));
+                document.querySelector('[data-teacher-view="former"]').setAttribute("aria-pressed", String(!showCurrent));
+                document.getElementById("current-teachers").hidden = !showCurrent;
+                document.getElementById("former-teachers").hidden = showCurrent;
+            });
+        });
+    </script>
     <script src="sponsor.js"></script>
 </body>
 </html>
