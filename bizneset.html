@@ -253,7 +253,7 @@
 </a>
 
     <div class="container">
-        <div class="biz-grid">
+        <div class="biz-grid" id="biz-grid">
 
             <div class="biz-card">
                 <div class="biz-logo-area">
@@ -503,5 +503,91 @@
             </div>
         </div>
     </footer>
+    <script type="module">
+        import { watchBusinesses } from "./family-cloud.js";
+
+        const grid = document.getElementById("biz-grid");
+
+        function safeUrl(value) {
+            if (!value) return "";
+            try {
+                const url = new URL(value);
+                return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+            } catch (_) {
+                return "";
+            }
+        }
+
+        watchBusinesses(items => {
+            grid.querySelectorAll("[data-cloud-business]").forEach(card => card.remove());
+
+            items.forEach(business => {
+                const card = document.createElement("article");
+                card.className = "biz-card";
+                card.dataset.cloudBusiness = "true";
+
+                const logoArea = document.createElement("div");
+                logoArea.className = "biz-logo-area";
+                if (business.logoUrl) {
+                    const logo = document.createElement("img");
+                    logo.src = business.logoUrl;
+                    logo.alt = business.name;
+                    logoArea.appendChild(logo);
+                }
+
+                const info = document.createElement("div");
+                info.className = "biz-info";
+                const tag = document.createElement("span");
+                tag.className = "biz-tag";
+                tag.textContent = business.category;
+                const name = document.createElement("h2");
+                name.className = "biz-name";
+                name.textContent = business.name;
+                const owner = document.createElement("p");
+                owner.className = "biz-desc";
+                owner.textContent = business.owner;
+
+                const actions = document.createElement("div");
+                actions.className = "biz-actions";
+                (business.contacts || []).forEach(contact => {
+                    const digits = String(contact.phone || "").replace(/[^\d+]/g, "");
+                    if (!digits) return;
+                    const button = document.createElement("a");
+                    button.className = "btn-action btn-call";
+                    button.href = `tel:${digits}`;
+                    button.textContent = `📞 ${contact.label || "Kontakt"}`;
+                    actions.appendChild(button);
+                });
+
+                const facebook = safeUrl(business.facebook);
+                if (facebook) {
+                    const button = document.createElement("a");
+                    button.className = "btn-action btn-fb";
+                    button.href = facebook;
+                    button.target = "_blank";
+                    button.rel = "noopener";
+                    button.textContent = "📘 Facebook";
+                    actions.appendChild(button);
+                }
+
+                const website = safeUrl(business.website);
+                if (website) {
+                    const button = document.createElement("a");
+                    button.className = "btn-action";
+                    button.href = website;
+                    button.target = "_blank";
+                    button.rel = "noopener";
+                    button.style.background = "#374151";
+                    button.style.color = "white";
+                    button.textContent = "🌐 Website";
+                    actions.appendChild(button);
+                }
+
+                info.append(tag, name, owner, document.createElement("hr"), document.createElement("br"), actions);
+                card.append(logoArea, info);
+                grid.appendChild(card);
+            });
+        }, () => {});
+    </script>
 </body>
 </html>
