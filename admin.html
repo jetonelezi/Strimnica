@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrimi i Trungut Familjar - Strimnica</title>
+    <title>Administrimi i Strimnicës</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
@@ -76,18 +76,52 @@
         .person-form textarea { min-height: 160px; resize: vertical; }
         .person-form-actions { display: flex; justify-content: flex-end; gap: 10px; }
         .person-form button.secondary { background: #374151; }
+        .admin-tabs { display: flex; gap: 8px; margin: 18px 0; }
+        .admin-tab { border: 1px solid #ccd4d1; background: white; color: #222; padding: 10px 16px; border-radius: 8px; font: inherit; font-weight: 800; cursor: pointer; }
+        .admin-tab.active { border-color: #218c54; background: #218c54; color: white; }
+        .news-admin-layout { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 20px; }
+        .news-admin-form, .news-admin-list { background: #f8f9fa; border-radius: 14px; padding: 20px; }
+        .news-admin-form { display: grid; gap: 14px; align-content: start; }
+        .news-admin-form label { display: grid; gap: 7px; font-weight: 700; }
+        .news-admin-form input, .news-admin-form textarea, .news-admin-form select { width: 100%; padding: 12px; border: 1px solid #ccd4d1; border-radius: 8px; font: inherit; background: white; }
+        .news-admin-form textarea { min-height: 150px; resize: vertical; }
+        .news-admin-form button { border: 0; border-radius: 8px; padding: 12px 16px; background: #218c54; color: white; font: inherit; font-weight: 800; cursor: pointer; }
+        .news-admin-form button:disabled { opacity: .6; cursor: wait; }
+        .news-admin-items { display: grid; gap: 12px; }
+        .news-admin-item { background: white; border: 1px solid #e2e7e5; border-radius: 10px; padding: 14px; }
+        .news-admin-item h3 { margin: 0 0 6px; font-size: 1rem; }
+        .news-admin-item p { margin: 0 0 10px; color: #666; font-size: .9rem; }
+        .news-admin-item button { border: 0; border-radius: 7px; padding: 8px 10px; background: #b42318; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+        .business-admin-layout { display: grid; grid-template-columns: minmax(280px, 420px) 1fr; gap: 20px; }
+        .business-admin-form, .business-admin-list { background: #f8f9fa; border-radius: 14px; padding: 20px; }
+        .business-admin-form { display: grid; gap: 12px; align-content: start; }
+        .business-admin-form label { display: grid; gap: 6px; font-weight: 700; }
+        .business-admin-form input { width: 100%; padding: 11px; border: 1px solid #ccd4d1; border-radius: 8px; font: inherit; background: white; }
+        .business-admin-form button { border: 0; border-radius: 8px; padding: 12px 16px; background: #218c54; color: white; font: inherit; font-weight: 800; cursor: pointer; }
+        .business-admin-form button:disabled { opacity: .6; cursor: wait; }
+        .business-contact-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; }
+        .business-admin-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .business-admin-item { background: white; border: 1px solid #e2e7e5; border-radius: 10px; padding: 14px; }
+        .business-admin-item img { width: 100%; height: 90px; object-fit: contain; margin-bottom: 10px; }
+        .business-admin-item h3 { margin: 0 0 5px; font-size: 1rem; }
+        .business-admin-item p { margin: 0 0 10px; color: #666; font-size: .85rem; }
+        .business-admin-item button { border: 0; border-radius: 7px; padding: 8px 10px; background: #b42318; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+        .news-admin-actions, .business-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .news-admin-item .edit-button, .business-admin-item .edit-button { background: #374151; }
         [hidden] { display: none !important; }
         @media (max-width: 700px) {
             .admin-wrap { width: calc(100% - 20px); margin: 14px auto; }
             .admin-card { padding: 18px; }
             .admin-tree-layout { grid-template-columns: 1fr; }
+            .news-admin-layout { grid-template-columns: 1fr; }
+            .business-admin-layout { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
     <div class="admin-wrap">
         <section class="admin-card">
-            <h1>Administrimi i Trungut Familjar</h1>
+            <h1>Administrimi i Strimnicës</h1>
             <p><a href="trungu-familjar.html">← Kthehu te trungu familjar</a></p>
             <p id="admin-status" class="admin-status" role="status" aria-live="polite">Duke kontrolluar lidhjen me Firebase…</p>
 
@@ -97,6 +131,13 @@
             </div>
 
             <section id="editor-panel" hidden>
+                <div class="admin-tabs" role="tablist" aria-label="Llojet e administrimit">
+                    <button id="tab-family" class="admin-tab active" type="button">Trungu Familjar</button>
+                    <button id="tab-news" class="admin-tab" type="button">Lajm</button>
+                    <button id="tab-business" class="admin-tab" type="button">Bizneset Lokale</button>
+                </div>
+
+                <section id="family-editor">
                 <div class="admin-toolbar">
                     <div class="admin-node-actions">
                         <button id="sign-out" class="secondary" type="button">Dil</button>
@@ -135,6 +176,68 @@
                         <div id="admin-children" class="admin-children"></div>
                     </main>
                 </div>
+                </section>
+
+                <section id="news-editor" hidden>
+                    <div class="news-admin-layout">
+                        <form id="news-form" class="news-admin-form">
+                            <h2>Publiko një lajm</h2>
+                            <label>Titulli kryesor
+                                <input id="news-title" type="text" maxlength="180" required>
+                            </label>
+                            <label>Kategoria
+                                <input id="news-category" type="text" maxlength="100" placeholder="P.sh. Njoftim, Sport, Kulturë" required>
+                            </label>
+                            <label>Teksti
+                                <textarea id="news-text" maxlength="10000" required></textarea>
+                            </label>
+                            <label>Fotot (opsionale)
+                                <input id="news-images" type="file" accept="image/*" multiple>
+                            </label>
+                            <button id="news-submit" type="submit">Publiko lajmin</button>
+                        </form>
+                        <aside class="news-admin-list">
+                            <h2>Lajmet e publikuara</h2>
+                            <div id="news-admin-items" class="news-admin-items"></div>
+                        </aside>
+                    </div>
+                </section>
+
+                <section id="business-editor" hidden>
+                    <div class="business-admin-layout">
+                        <form id="business-form" class="business-admin-form">
+                            <h2>Shto biznes lokal</h2>
+                            <label>Logo (opsionale)
+                                <input id="business-logo" type="file" accept="image/*">
+                            </label>
+                            <label>Emri i kompanisë
+                                <input id="business-name" type="text" maxlength="160" required>
+                            </label>
+                            <label>Kategoria
+                                <input id="business-category" type="text" maxlength="100" required>
+                            </label>
+                            <label>Emri i pronarit
+                                <input id="business-owner" type="text" maxlength="160" required>
+                            </label>
+                            <label>Kontaktet
+                                <div class="business-contact-row"><input id="business-contact-label-1" type="text" placeholder="Emri, p.sh. Admir"><input id="business-contact-1" type="tel" placeholder="Telefon"></div>
+                                <div class="business-contact-row"><input id="business-contact-label-2" type="text" placeholder="Emri, p.sh. Samir"><input id="business-contact-2" type="tel" placeholder="Telefon"></div>
+                                <div class="business-contact-row"><input id="business-contact-label-3" type="text" placeholder="Emri"><input id="business-contact-3" type="tel" placeholder="Telefon"></div>
+                            </label>
+                            <label>Facebook (opsionale)
+                                <input id="business-facebook" type="url" placeholder="https://facebook.com/...">
+                            </label>
+                            <label>Website (opsionale)
+                                <input id="business-website" type="url" placeholder="https://...">
+                            </label>
+                            <button id="business-submit" type="submit">Shto biznesin</button>
+                        </form>
+                        <aside class="business-admin-list">
+                            <h2>Bizneset e publikuara</h2>
+                            <div id="business-admin-items" class="business-admin-items"></div>
+                        </aside>
+                    </div>
+                </section>
             </section>
         </section>
     </div>
