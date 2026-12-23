@@ -3,659 +3,339 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#123c35">
-    <title>Shkolla Fillore “Ibrahim Temo” - Strimnicë</title>
+    <title>Strimnica - Mirësevini</title>
     <link rel="icon" type="image/png" href="foto/LOGO STR.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    
     <style>
         :root {
-            --green: #176b52;
-            --green-dark: #123c35;
-            --mint: #e8f4ee;
-            --gold: #f1bd57;
-            --ink: #1d2b27;
-            --muted: #687772;
-            --paper: #f6f8f5;
-            --white: #fff;
+            --dark: #1a1a1a;
+            --accent: #007bff;
+            --white: #ffffff;
+            --gradient: linear-gradient(45deg, #007bff, #00d4ff);
         }
 
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            margin: 0;
-            color: var(--ink);
-            background: var(--paper);
-            font-family: "DM Sans", sans-serif;
-            line-height: 1.65;
-        }
-        a { color: inherit; }
-        .navbar {
-            position: sticky;
-            top: 0;
-            z-index: 20;
+        /* --- STILI I RI: SPONSORI FIX (MAKSIMALISHT I MADH) --- */
+        .sticky-sponsor {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            /* Kemi rritur padding që katrori të jetë më i madh */
+            padding: 25px 35px; 
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
             align-items: center;
-            padding: 14px max(6vw, 22px);
-            background: rgba(255,255,255,.96);
-            box-shadow: 0 2px 18px rgba(18,60,53,.08);
-            backdrop-filter: blur(12px);
-        }
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 11px;
-            color: var(--green-dark);
-            font-weight: 800;
+            justify-content: center; /* Qendron logot */
+            z-index: 10000;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             text-decoration: none;
-            letter-spacing: .04em;
+            border: 2px solid transparent;
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            background-image: linear-gradient(white, white), var(--gradient);
+            animation: float-anim 3s infinite ease-in-out;
+            
+            /* Sigurohemi që katrori ka një madhësi minimale */
+            min-width: 150px;
+            min-height: 150px;
         }
-        .brand img { width: 42px; height: 42px; object-fit: contain; }
-        .back-link {
-            color: var(--green);
-            font-weight: 700;
-            text-decoration: none;
+
+        @keyframes float-anim {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
         }
-        .back-link:hover { text-decoration: underline; }
-        .hero {
+
+        .sticky-sponsor:hover {
+            transform: scale(1.05) translateY(-5px);
+            animation: none;
+            box-shadow: 0 25px 60px rgba(0, 123, 255, 0.4);
+        }
+
+        .sticky-label {
+            font-size: 12px; /* Pak më e madhe */
+            text-transform: uppercase;
+            color: #555; /* Pak më e errët */
+            font-weight: 900;
+            margin-bottom: 15px; /* Më shumë hapësirë */
+            letter-spacing: 2.5px;
             position: relative;
-            isolation: isolate;
-            display: grid;
-            min-height: 430px;
-            place-items: center;
-            overflow: hidden;
-            padding: 76px 22px;
-            color: var(--white);
-            text-align: center;
-            background:
-                linear-gradient(110deg, rgba(10,45,38,.88), rgba(17,77,59,.65)),
-                url("foto/fffff.png") center 48%/cover;
         }
-        .hero::after {
-            position: absolute;
-            z-index: -1;
-            right: -100px;
-            bottom: -240px;
-            width: 520px;
-            height: 520px;
-            border: 1px solid rgba(255,255,255,.18);
-            border-radius: 50%;
+
+        .sticky-label::after {
             content: "";
-            box-shadow: 0 0 0 42px rgba(255,255,255,.04), 0 0 0 84px rgba(255,255,255,.03);
-        }
-        .hero-content { max-width: 850px; }
-        .eyebrow {
-            display: inline-block;
-            margin-bottom: 16px;
-            padding: 7px 13px;
-            border: 1px solid rgba(255,255,255,.35);
-            border-radius: 999px;
-            color: #f8d98d;
-            font-size: .78rem;
-            font-weight: 800;
-            letter-spacing: .13em;
-            text-transform: uppercase;
-        }
-        .hero h1 {
-            margin: 0;
-            font-family: "Manrope", sans-serif;
-            font-size: clamp(2.4rem, 6vw, 4.8rem);
-            line-height: 1.08;
-            letter-spacing: -.045em;
-        }
-        .hero p {
-            max-width: 650px;
-            margin: 20px auto 0;
-            color: rgba(255,255,255,.86);
-            font-size: clamp(1rem, 2vw, 1.18rem);
-        }
-        .hero-actions {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 28px;
-        }
-        .button {
-            display: inline-flex;
-            min-height: 46px;
-            align-items: center;
-            justify-content: center;
-            padding: 10px 19px;
-            border: 1px solid transparent;
-            border-radius: 10px;
-            background: var(--gold);
-            color: #25352e;
-            font-weight: 800;
-            text-decoration: none;
-            transition: transform .2s ease, box-shadow .2s ease;
-        }
-        .button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.16); }
-        .button.secondary { border-color: rgba(255,255,255,.5); background: transparent; color: white; }
-        main { padding: 0 22px 76px; }
-        .section { width: min(1120px, 100%); margin: 0 auto; padding-top: 76px; }
-        .section-heading { max-width: 720px; margin: 0 auto 30px; text-align: center; }
-        .section-kicker {
-            color: var(--green);
-            font-size: .78rem;
-            font-weight: 800;
-            letter-spacing: .13em;
-            text-transform: uppercase;
-        }
-        .section-heading h2 {
-            margin: 7px 0 9px;
-            color: var(--green-dark);
-            font-family: "Manrope", sans-serif;
-            font-size: clamp(1.8rem, 4vw, 2.7rem);
-            line-height: 1.2;
-        }
-        .section-heading p { margin: 0; color: var(--muted); }
-        .welcome-card {
-            display: grid;
-            grid-template-columns: minmax(0, 1.35fr) minmax(210px, .65fr);
-            gap: 26px;
-            align-items: center;
-            padding: clamp(24px, 5vw, 42px);
-            border: 1px solid #e6ece7;
-            border-radius: 22px;
-            background: var(--white);
-            box-shadow: 0 14px 40px rgba(29,55,43,.06);
-        }
-        .welcome-card h2 {
-            margin: 0 0 10px;
-            color: var(--green-dark);
-            font-family: "Manrope", sans-serif;
-            font-size: 1.65rem;
-        }
-        .welcome-card p { margin: 0; color: var(--muted); }
-        .school-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .stat {
-            padding: 17px 12px;
-            border-radius: 15px;
-            background: var(--mint);
-            text-align: center;
-        }
-        .stat strong {
             display: block;
-            color: var(--green);
-            font-family: "Manrope", sans-serif;
-            font-size: 1.8rem;
-            line-height: 1.2;
-        }
-        .stat span { color: #50635a; font-size: .8rem; font-weight: 700; }
-        .class-grid {
-            display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 13px;
-        }
-        .class-card {
-            display: grid;
-            min-height: 104px;
-            place-content: center;
-            gap: 3px;
-            border: 1px solid #e4ebe5;
-            border-radius: 16px;
-            background: var(--white);
-            box-shadow: 0 7px 20px rgba(29,55,43,.045);
-            color: inherit;
-            font: inherit;
-            text-align: center;
-            cursor: pointer;
-            transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-        }
-        .class-card:hover {
-            transform: translateY(-4px);
-            border-color: #9dcbb5;
-            box-shadow: 0 12px 26px rgba(29,55,43,.10);
-        }
-        .class-card:focus-visible, .dialog-close:focus-visible, .teacher-switch button:focus-visible {
-            outline: 3px solid var(--gold);
-            outline-offset: 3px;
-        }
-        .class-code {
-            color: var(--green-dark);
-            font-family: "Manrope", sans-serif;
-            font-size: 1.55rem;
-            font-weight: 800;
-        }
-        .class-label { color: var(--muted); font-size: .78rem; font-weight: 700; }
-        .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-        .feature-card {
-            position: relative;
-            min-height: 220px;
-            padding: 25px;
-            overflow: hidden;
-            border: 1px solid #e5ebe6;
-            border-radius: 19px;
-            background: var(--white);
-            box-shadow: 0 9px 26px rgba(29,55,43,.05);
-        }
-        .feature-icon {
-            display: grid;
-            width: 48px;
-            height: 48px;
-            place-items: center;
-            margin-bottom: 17px;
-            border-radius: 14px;
-            background: var(--mint);
-            font-size: 1.4rem;
-        }
-        .feature-card h3 {
-            margin: 0 0 8px;
-            color: var(--green-dark);
-            font-family: "Manrope", sans-serif;
-            font-size: 1.15rem;
-        }
-        .feature-card p { margin: 0; color: var(--muted); font-size: .94rem; }
-        .coming-label {
-            display: inline-block;
-            margin-top: 16px;
-            padding: 5px 9px;
-            border-radius: 999px;
-            background: #fff4d8;
-            color: #775819;
-            font-size: .72rem;
-            font-weight: 800;
-        }
-        .closing-note {
-            margin-top: 22px;
-            padding: 17px 20px;
-            border-left: 4px solid var(--gold);
-            border-radius: 0 12px 12px 0;
-            background: #fffaf0;
-            color: #675a3e;
-            font-size: .92rem;
-        }
-        .data-panel {
-            padding: clamp(22px, 4vw, 34px);
-            border: 1px solid #e5ebe6;
-            border-radius: 20px;
-            background: var(--white);
-            box-shadow: 0 9px 26px rgba(29,55,43,.05);
-        }
-        .data-panel h3 {
-            margin: 0 0 8px;
-            color: var(--green-dark);
-            font-family: "Manrope", sans-serif;
-        }
-        .data-panel > p { margin: 0; color: var(--muted); }
-        .demo-alert {
-            margin: 0 0 18px;
-            padding: 12px 15px;
-            border: 1px solid #f0d99c;
-            border-radius: 12px;
-            background: #fff8e6;
-            color: #69501b;
-            font-size: .88rem;
-        }
-        .teacher-switch {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 9px;
-            margin: 20px 0;
-        }
-        .teacher-switch button {
-            padding: 10px 15px;
-            border: 1px solid #dce7df;
-            border-radius: 9px;
-            background: white;
-            color: var(--green-dark);
-            font: inherit;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .teacher-switch button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: white; }
-        .empty-state {
-            padding: 20px;
-            border: 1px dashed #cbd9ce;
-            border-radius: 13px;
-            background: #fbfdfb;
-            color: var(--muted);
-        }
-        .subject-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-        .subject-chip {
-            padding: 9px 13px;
-            border: 1px solid #dcebe1;
-            border-radius: 999px;
-            background: var(--mint);
-            color: var(--green-dark);
-            font-size: .88rem;
-            font-weight: 700;
-        }
-        .archive-select {
-            width: min(100%, 380px);
-            margin: 18px 0;
-            padding: 12px 14px;
-            border: 1px solid #dce7df;
-            border-radius: 10px;
-            background: #f5f7f5;
-            color: var(--muted);
-            font: inherit;
-        }
-        .school-history { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-        .detail-dialog {
-            width: min(950px, calc(100vw - 24px));
-            max-height: min(88vh, 850px);
-            padding: 0;
-            overflow: auto;
-            border: 0;
-            border-radius: 20px;
-            color: var(--ink);
-            box-shadow: 0 25px 90px rgba(8,30,22,.35);
-        }
-        .detail-dialog::backdrop { background: rgba(8,30,22,.66); backdrop-filter: blur(4px); }
-        .dialog-content { padding: clamp(20px, 4vw, 34px); }
-        .dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-        .dialog-header h2 {
-            margin: 0;
-            color: var(--green-dark);
-            font-family: "Manrope", sans-serif;
-            font-size: clamp(1.6rem, 4vw, 2.2rem);
-        }
-        .dialog-header p { margin: 4px 0 0; color: var(--muted); }
-        .dialog-close {
             width: 40px;
-            height: 40px;
-            flex: 0 0 40px;
-            border: 1px solid #dce7df;
-            border-radius: 50%;
-            background: white;
-            color: var(--green-dark);
-            font-size: 1.3rem;
-            cursor: pointer;
+            height: 3px;
+            background: var(--gradient);
+            margin: 5px auto 0;
+            border-radius: 10px;
         }
-        .dialog-summary {
+
+        .sticky-logo-container {
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
-            gap: 12px;
-            margin: 22px 0;
+            justify-content: center;
+            width: 100%;
+            height: 90px; /* Lartësia e zonës së logos */
+            overflow: visible; /* Lejon logon të dalë pak nëse duhet */
         }
-        .student-count {
-            padding: 10px 14px;
-            border-radius: 11px;
-            background: var(--mint);
-            color: var(--green-dark);
-            font-weight: 800;
+
+        .sticky-logo {
+            /* Kjo rregull e bën logon të zmadhohet artificialisht për të mbushur hapësirën */
+            transform: scale(1.4); 
+            
+            height: 100%; /* Mbush lartësinë e container-it */
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1));
+            transition: transform 0.3s ease;
         }
-        .role-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 24px; }
-        .role-card { padding: 13px; border: 1px solid #e4ebe5; border-radius: 12px; background: #fbfdfb; }
-        .role-card span { display: block; color: var(--muted); font-size: .76rem; font-weight: 700; }
-        .role-card strong { display: block; margin-top: 4px; color: var(--green-dark); font-size: .9rem; }
-        .table-wrap { overflow-x: auto; border: 1px solid #e4ebe5; border-radius: 12px; }
-        .student-table { width: 100%; border-collapse: collapse; min-width: 610px; }
-        .student-table th, .student-table td { padding: 12px; border-bottom: 1px solid #e9eee9; text-align: left; }
-        .student-table th { background: #f1f7f2; color: var(--green-dark); font-size: .82rem; }
-        .student-table td { color: var(--muted); font-size: .88rem; }
-        .photo-placeholder {
-            display: inline-grid;
-            width: 38px;
-            height: 38px;
-            place-items: center;
-            border-radius: 50%;
-            background: var(--mint);
-            color: var(--green);
-            font-size: .7rem;
-            font-weight: 800;
+        
+        .sticky-sponsor:hover .sticky-logo {
+            transform: scale(1.5); /* Edhe më e madhe në hover */
         }
-        footer {
-            padding: 34px 22px;
-            background: var(--green-dark);
-            color: rgba(255,255,255,.82);
-            text-align: center;
+
+        /* ... Nav, Hero, Cards, Sponsors Section, Footer (Kodi mbetet i njëjtë) ... */
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 34px; font-weight: 700; text-decoration: none; color: var(--dark); }
+        .nav-logo-img { height: 60px; width: auto; object-fit: contain; pointer-events: none; }
+        .sponsors-section { padding: 80px 20px; background: #f9f9f9; text-align: center; border-top: 1px solid #eee; }
+        .sponsors-title { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 3px; color: #999; margin-bottom: 40px; font-weight: 700; }
+        .sponsors-container { display: flex; justify-content: center; align-items: center; gap: 60px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+        .sponsor-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; transition: 0.4s ease; }
+        .sponsor-logo-bottom { height: 80px; width: auto; filter: grayscale(100%); opacity: 0.5; transition: 0.4s; }
+        .sponsor-item:hover .sponsor-logo-bottom { filter: grayscale(0%); opacity: 1; transform: scale(1.1); }
+        footer { text-align: center; padding: 60px 20px; background: var(--dark); color: #ffffff; }
+        .footer-content { max-width: 1000px; margin: 0 auto; }
+        .footer-credits { margin-top: 25px; padding-top: 25px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.95rem; color: #888; }
+        .footer-credits strong { color: #fff; }
+        .footer-link { color: #fff; text-decoration: none; font-weight: 700; }
+        .footer-link:hover { color: var(--accent); }
+
+        /* Mobile Adjustments */
+        /* Dizajn i përmirësuar për qasjen kryesore */
+        .quick-access { margin-top: 0; padding-top: 46px; padding-bottom: 70px; }
+        .grid-container { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+        .info-card {
+            min-height: 230px;
+            border: 1px solid #edf0ee;
+            border-radius: 18px;
+            box-shadow: 0 12px 35px rgba(27, 62, 45, .08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px 26px;
         }
-        footer p { margin: 0; }
-        @media (max-width: 850px) {
-            .class-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-            .feature-grid { grid-template-columns: 1fr; }
-            .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .school-history { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 600px) {
-            .navbar { padding: 12px 16px; }
-            .brand { gap: 8px; font-size: .87rem; }
-            .brand img { width: 36px; height: 36px; }
-            .back-link { font-size: .88rem; }
-            .hero { min-height: 390px; padding: 60px 20px; }
-            main { padding-right: 16px; padding-left: 16px; }
-            .section { padding-top: 56px; }
-            .welcome-card { grid-template-columns: 1fr; }
-            .class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            .class-card { min-height: 92px; }
-            .role-grid { grid-template-columns: 1fr 1fr; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        .info-card.highlight { border: 2px solid #27ae60; }
+        .info-card:hover { box-shadow: 0 18px 45px rgba(27, 62, 45, .14); }
+        .latest-news-section { width: 100%; margin: 0 0 28px; }
+        .latest-news-title { display: flex; align-items: end; justify-content: space-between; margin-bottom: 16px; }
+        .latest-news-title h2 { font-size: 1.7rem; }
+        .latest-news-title a { color: #218c54; font-weight: 800; text-decoration: none; }
+        .latest-news-feature { display: grid; grid-template-columns: minmax(260px, 1.15fr) 1fr; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.10); border: 1px solid #edf0ee; }
+        .latest-news-feature.no-image { grid-template-columns: 1fr; }
+        .latest-news-image { width: 100%; min-height: 290px; height: 100%; object-fit: cover; }
+        .latest-news-feature.no-image .latest-news-image { display: none; }
+        .latest-news-body { padding: 32px; display: flex; flex-direction: column; justify-content: center; }
+        .latest-news-category { color: #218c54; font-size: .78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+        .latest-news-body h3 { font-size: 1.65rem; line-height: 1.25; margin: 10px 0; }
+        .latest-news-body p { color: #666; margin-bottom: 18px; white-space: pre-line; }
+        .latest-news-body a { color: #218c54; font-weight: 900; text-decoration: none; }
+
+        @media (max-width: 768px) {
+            .sticky-sponsor {
+                bottom: 15px;
+                right: 15px;
+                padding: 15px 20px;
+                min-width: 100px;
+                min-height: 100px;
+            }
+            .sticky-logo-container { height: 60px; }
+            .sticky-logo { transform: scale(1.3); }
+            .sticky-label { font-size: 10px; margin-bottom: 10px; }
+            .grid-container { grid-template-columns: 1fr; }
+            .quick-access { padding: 35px 16px 50px; }
+            .info-card { min-height: 210px; }
+            .latest-news-feature { grid-template-columns: 1fr; }
+            .latest-news-image { min-height: 210px; height: 210px; }
+            .latest-news-body { padding: 24px 20px; }
         }
     </style>
 </head>
 <body>
+
+    <a href="https://www.infinity-production.com" class="sticky-sponsor" target="_blank" rel="noopener">
+        <span class="sticky-label">Sponsorët tanë</span>
+        <div class="sticky-logo-container">
+            <img src="Logo/Logo Infinity.png" alt="Infinity Production" class="sticky-logo">
+        </div>
+    </a>
+
     <nav class="navbar">
-        <a class="brand" href="index.html">
-            <img src="foto/LOGO STR.png" alt="Logoja e Strimnicës">
-            <span>STRIMNICA</span>
+        <a href="index.html" class="logo">
+            <img src="foto/LOGO STR.png" alt="Logo" class="nav-logo-img"> 
+            <div>STRIMNICA</div>
         </a>
-        <a class="back-link" href="index.html">← Ballina</a>
+        <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Ballina</a></li>
+            <li><a href="trungu-familjar.html">Trungu Familjar</a></li>
+            <li><a href="lajme.html">Lajme</a></li>
+            <li><a href="historia.html">Histori</a></li>
+            <li><a href="bizneset.html">Bizneset Lokale</a></li>
+            <li><a href="bashkesia.html">Bashkesia Lokale</a></li>
+            <li><a href="odbori-xhamise.html">Odbori i Xhamise</a></li>
+            <li><a href="shkolla.html">Shkolla Fillore</a></li>
+            <li><a href="klubi.html">KF.Mergimtari</a></li>
+            <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
     </nav>
 
-    <header class="hero">
+    <header class="hero-main">
         <div class="hero-content">
-            <span class="eyebrow">Dituria ndërton të ardhmen</span>
-            <h1>SHF “Ibrahim Temo”</h1>
-            <p>Një vend ku fëmijët mësojnë, rriten dhe krijojnë kujtime që i mbajnë me vete gjatë gjithë jetës.</p>
-            <div class="hero-actions">
-                <a class="button" href="#paralelet">Shiko paralelet ↓</a>
-                <a class="button secondary" href="#shkolla">Rreth shkollës</a>
-            </div>
+            <h1>Mirësevini në Shtëpinë Tonë Digjitale</h1>
+            <p>Një vend ku historia takon të ardhmen. Eksploroni rrënjët dhe zhvillimet e fundit të fshatit tonë.</p>
         </div>
     </header>
 
-    <main>
-        <section class="section" id="shkolla">
-            <div class="welcome-card">
-                <div>
-                    <span class="section-kicker">Mirë se vini</span>
-                    <h2>Vatra e dijes në Strimnicë</h2>
-                    <p>Kjo faqe prezanton shkollën, paralelet aktive dhe historinë e saj. Me kalimin e kohës do të shtojmë edhe kujtime e informacione të verifikuara nga shkolla dhe komuniteti.</p>
-                </div>
-                <div class="school-stats" aria-label="Përmbledhje e paraleleve">
-                    <div class="stat"><strong>9</strong><span>klasa</span></div>
-                    <div class="stat"><strong>18</strong><span>paralele</span></div>
-                </div>
-            </div>
+    <section class="quick-access">
+        <section class="latest-news-section" id="latest-news-section" hidden>
+    <div class="latest-news-title">
+        <h2>Lajmi i Fundit i Publikuar</h2>
+        <a href="lajme.html">Të gjitha lajmet →</a>
+    </div>
+    <article class="latest-news-feature" id="latest-news-feature"></article>
         </section>
-
-        <section class="section" id="paralelet">
-            <div class="section-heading">
-                <span class="section-kicker">Viti shkollor</span>
-                <h2>Paralelet aktive</h2>
-                <p>Zgjidh një paralele për të parë pamjen e klasës dhe informacionin që do të plotësohet.</p>
+        <div class="grid-container">
+            <div class="info-card">
+                <div class="icon">📰</div>
+                <h3>Lajmet e Fundit</h3>
+                <p>Informohuni mbi aktivitetet dhe ngjarjet e fundit në komunitet.</p>
+                <a href="lajme.html" class="read-more">Lexo më shumë →</a>
             </div>
-            <div class="class-grid" aria-label="Paralelet nga klasa e parë deri në të nëntën">
-                <button class="class-card" type="button" data-class="I-1" aria-haspopup="dialog"><span class="class-code">I-1</span><span class="class-label">Klasa e parë</span></button>
-                <button class="class-card" type="button" data-class="I-2" aria-haspopup="dialog"><span class="class-code">I-2</span><span class="class-label">Klasa e parë</span></button>
-                <button class="class-card" type="button" data-class="II-1" aria-haspopup="dialog"><span class="class-code">II-1</span><span class="class-label">Klasa e dytë</span></button>
-                <button class="class-card" type="button" data-class="II-2" aria-haspopup="dialog"><span class="class-code">II-2</span><span class="class-label">Klasa e dytë</span></button>
-                <button class="class-card" type="button" data-class="III-1" aria-haspopup="dialog"><span class="class-code">III-1</span><span class="class-label">Klasa e tretë</span></button>
-                <button class="class-card" type="button" data-class="III-2" aria-haspopup="dialog"><span class="class-code">III-2</span><span class="class-label">Klasa e tretë</span></button>
-                <button class="class-card" type="button" data-class="IV-1" aria-haspopup="dialog"><span class="class-code">IV-1</span><span class="class-label">Klasa e katërt</span></button>
-                <button class="class-card" type="button" data-class="IV-2" aria-haspopup="dialog"><span class="class-code">IV-2</span><span class="class-label">Klasa e katërt</span></button>
-                <button class="class-card" type="button" data-class="V-1" aria-haspopup="dialog"><span class="class-code">V-1</span><span class="class-label">Klasa e pestë</span></button>
-                <button class="class-card" type="button" data-class="V-2" aria-haspopup="dialog"><span class="class-code">V-2</span><span class="class-label">Klasa e pestë</span></button>
-                <button class="class-card" type="button" data-class="VI-1" aria-haspopup="dialog"><span class="class-code">VI-1</span><span class="class-label">Klasa e gjashtë</span></button>
-                <button class="class-card" type="button" data-class="VI-2" aria-haspopup="dialog"><span class="class-code">VI-2</span><span class="class-label">Klasa e gjashtë</span></button>
-                <button class="class-card" type="button" data-class="VII-1" aria-haspopup="dialog"><span class="class-code">VII-1</span><span class="class-label">Klasa e shtatë</span></button>
-                <button class="class-card" type="button" data-class="VII-2" aria-haspopup="dialog"><span class="class-code">VII-2</span><span class="class-label">Klasa e shtatë</span></button>
-                <button class="class-card" type="button" data-class="VIII-1" aria-haspopup="dialog"><span class="class-code">VIII-1</span><span class="class-label">Klasa e tetë</span></button>
-                <button class="class-card" type="button" data-class="VIII-2" aria-haspopup="dialog"><span class="class-code">VIII-2</span><span class="class-label">Klasa e tetë</span></button>
-                <button class="class-card" type="button" data-class="IX-1" aria-haspopup="dialog"><span class="class-code">IX-1</span><span class="class-label">Klasa e nëntë</span></button>
-                <button class="class-card" type="button" data-class="IX-2" aria-haspopup="dialog"><span class="class-code">IX-2</span><span class="class-label">Klasa e nëntë</span></button>
+            <div class="info-card highlight">
+                <div class="icon">🌳</div>
+                <h3>Trungu Familjar</h3>
+                <p>Gjeni vendin tuaj në pemën gjigante me mbi 2000 emra të fshatit.</p>
+                <a href="trungu-familjar.html" class="read-more">Kërko emrin →</a>
             </div>
-        </section>
-
-        <section class="section" id="gjeneratat">
-            <div class="section-heading">
-                <span class="section-kicker">Arkivi i shkollës</span>
-                <h2>Gjeneratat ndër vite</h2>
-                <p>Zgjidh vitin e diplomimit për të parë gjeneratën, pasi të plotësohen vitet dhe materialet e sakta.</p>
+            <div class="info-card">
+                <div class="icon">💼</div>
+                <h3>Bizneset Lokale</h3>
+                <p>Zbuloni kompanitë dhe shërbimet që operojnë në fshatin tonë.</p>
+                <a href="bizneset.html" class="read-more">Shiko listën →</a>
             </div>
-            <div class="data-panel">
-                <h3>Gjeneratat e diplomuara</h3>
-                <select class="archive-select" aria-label="Viti i diplomimit" disabled>
-                    <option>Vitet e diplomimit do të shtohen pas konfirmimit</option>
-                </select>
-                <div class="empty-state">Për këtë arkiv do të shtohen vitet, fotografitë dhe informacionet e konfirmuara të gjeneratave.</div>
+            <div class="info-card">
+                <div class="icon">🤝</div>
+                <h3>Bashkesia Lokale</h3>
+                <p>Njoftime, iniciativat dhe aktivitetet e bashkësisë sonë lokale.</p>
+                <a href="bashkesia.html" class="read-more">Shiko aktivitetet →</a>
             </div>
-        </section>
-
-        <section class="section" id="arsimtaret">
-            <div class="section-heading">
-                <span class="section-kicker">Stafi mësimor</span>
-                <h2>Arsimtarët</h2>
-                <p>Prezantimi i arsimtarëve aktualë dhe atyre që kanë kontribuar ndër vite.</p>
+            <div class="info-card">
+                <div class="icon">🕌</div>
+                <h3>Odbori i Xhamisë</h3>
+                <p>Anëtarët, aktivitetet dhe njoftimet e odës së xhamisë sonë.</p>
+                <a href="odbori-xhamise.html" class="read-more">Mëso më shumë →</a>
             </div>
-            <div class="data-panel">
-                <div class="teacher-switch" role="group" aria-label="Zgjidh arsimtarët për shfaqje">
-                    <button type="button" data-teacher-view="current" aria-pressed="true">Arsimtarët aktualë</button>
-                    <button type="button" data-teacher-view="former" aria-pressed="false">Arsimtarët e kaluar</button>
-                </div>
-                <div class="empty-state" id="current-teachers">
-                    Lista e arsimtarëve aktualë do të shfaqet pasi të konfirmohen emrat dhe rolet.
-                </div>
-                <div class="empty-state" id="former-teachers" hidden>
-                    Lista e arsimtarëve të kaluar do të plotësohet me emrat dhe vitet përkatëse.
-                </div>
+            <div class="info-card">
+                <div class="icon">📜</div>
+                <h3>Historia e Fshatit</h3>
+                <p>Udhëtoni në kohë për të zbuluar rrënjët e hershme dhe trashëgiminë tonë.</p>
+                <a href="historia.html" class="read-more">Lexo historinë →</a>
             </div>
-        </section>
-
-        <section class="section" id="lendet">
-            <div class="section-heading">
-                <span class="section-kicker">Programi mësimor</span>
-                <h2>Lëndët mësimore</h2>
-                <p>Një pamje paraprake e lëndëve; përmbajtja e saktë mund të ndryshojë sipas klasës.</p>
+            <div class="info-card">
+                <div class="icon">🏫</div>
+                <h3>SHF "Ibrahim Temo"</h3>
+                <p>Vatra e diturisë ku gjenerata të tëra formuan hapat e tyre të parë drejt dijes.</p>
+                <a href="shkolla.html" class="read-more">Mëso më shumë →</a>
             </div>
-            <div class="data-panel">
-                <h3>Lëndët që do të prezantohen</h3>
-                <div class="subject-list">
-                    <span class="subject-chip">Gjuhë shqipe</span>
-                    <span class="subject-chip">Matematikë</span>
-                    <span class="subject-chip">Informatikë</span>
-                    <span class="subject-chip">Gjuhë angleze</span>
-                    <span class="subject-chip">Histori</span>
-                    <span class="subject-chip">Gjeografi</span>
-                    <span class="subject-chip">Biologji</span>
-                    <span class="subject-chip">Fizikë</span>
-                    <span class="subject-chip">Kimi</span>
-                    <span class="subject-chip">Edukatë fizike</span>
-                    <span class="subject-chip">Art figurativ</span>
-                    <span class="subject-chip">Muzikë</span>
-                </div>
-                <p style="margin-top: 16px;">Lista përfundimtare do të kontrollohet sipas planit mësimor të shkollës.</p>
+            <div class="info-card">
+                <div class="icon">⚽</div>
+                <h3>KF "Mërgimtari"</h3>
+                <p>Zemra sportive e fshatit. Historia, sukseset dhe rrugëtimi i klubit tonë ndër vite.</p>
+                <a href="klubi.html" class="read-more">Shiko klubin →</a>
             </div>
-        </section>
-
-        <section class="section" id="kryesia">
-            <div class="section-heading">
-                <span class="section-kicker">Organizimi i shkollës</span>
-                <h2>Kryesia e shkollës</h2>
-                <p>Njohja me udhëheqjen dhe organet drejtuese të shkollës.</p>
+            <div class="info-card">
+                <div class="icon">📞</div>
+                <h3>Na Kontaktoni</h3>
+                <p>Keni pyetje apo dëshironi të kontribuoni? Na shkruani ose na vizitoni në rrjetet sociale.</p>
+                <a href="kontakt.html" class="read-more">Detajet e kontaktit →</a>
             </div>
-            <div class="data-panel">
-                <div class="empty-state">Emrat, rolet dhe periudhat e kryesisë aktuale do të shtohen pasi të konfirmohen nga shkolla.</div>
-            </div>
-        </section>
-
-        <section class="section" id="historia">
-            <div class="section-heading">
-                <span class="section-kicker">Kujtesa jonë</span>
-                <h2>Historia e shkollës</h2>
-                <p>Një arkiv i historisë së shkollës dhe i kryesive që kanë shërbyer ndër vite.</p>
-            </div>
-            <div class="school-history">
-                <article class="data-panel">
-                    <h3>Historia e SHF “Ibrahim Temo”</h3>
-                    <p>Historia, momentet e rëndësishme dhe fotografitë do të shtohen pasi të mblidhen e të verifikohen materialet.</p>
-                </article>
-                <article class="data-panel">
-                    <h3>Kryesitë e mëparshme</h3>
-                    <p>Emrat e kryesive të mëparshme dhe vitet përkatëse do të publikohen pasi të konfirmohen.</p>
-                </article>
-            </div>
-        </section>
-
-        <p class="closing-note">Kjo është pamje demonstrimi. Emrat, fotografitë dhe të dhënat e nxënësve ose prindërve nuk publikohen këtu; për to duhet portal me hyrje të autorizuar dhe leje përkatëse.</p>
-    </main>
-
-    <dialog class="detail-dialog" id="class-dialog" aria-labelledby="dialog-class-code">
-        <div class="dialog-content">
-            <div class="dialog-header">
-                <div>
-                    <span class="section-kicker">Detajet e paraleles</span>
-                    <h2 id="dialog-class-code">I-1</h2>
-                    <p>Informacioni shfaqet këtu pasi të konfirmohet dhe të jetë i mbrojtur.</p>
-                </div>
-                <button class="dialog-close" type="button" aria-label="Mbyll dritaren">&times;</button>
-            </div>
-            <div class="demo-alert">Pamje demonstrimi — rreshtat më poshtë janë fusha shembull, jo të dhëna reale. Lista me emra, prindër dhe fotografi duhet të jetë vetëm në portal të autorizuar.</div>
-            <div class="dialog-summary">
-                <span class="student-count">Numri i nxënësve: —</span>
-                <span class="class-label">Numri real plotësohet pas verifikimit.</span>
-            </div>
-            <h3>Kujdestaria dhe përfaqësuesit e klasës</h3>
-            <div class="role-grid">
-                <div class="role-card"><span>Kujdestari i klasës</span><strong>Plotësohet pas konfirmimit</strong></div>
-                <div class="role-card"><span>Kryetari i klasës</span><strong>Plotësohet pas konfirmimit</strong></div>
-                <div class="role-card"><span>Sekretari</span><strong>Plotësohet pas konfirmimit</strong></div>
-                <div class="role-card"><span>Arkëtari</span><strong>Plotësohet pas konfirmimit</strong></div>
-            </div>
-            <h3>Lista e nxënësve</h3>
-            <div class="table-wrap">
-                <table class="student-table">
-                    <thead>
-                        <tr><th>Nr. ditar</th><th>Foto</th><th>Emri dhe mbiemri</th><th>Emri i prindit</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>1</td><td><span class="photo-placeholder">Foto</span></td><td>Emri Mbiemri</td><td>Emri i prindit</td></tr>
-                        <tr><td>2</td><td><span class="photo-placeholder">Foto</span></td><td>Emri Mbiemri</td><td>Emri i prindit</td></tr>
-                        <tr><td>3</td><td><span class="photo-placeholder">Foto</span></td><td>Emri Mbiemri</td><td>Emri i prindit</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <h3 style="margin-top: 22px;">Lëndët e paraleles</h3>
-            <div class="empty-state">Lëndët për këtë paralele plotësohen sipas planit mësimor të klasës.</div>
         </div>
-    </dialog>
+    </section>
+
+    <section class="sponsors-section">
+        <h4 class="sponsors-title">Sponsorët tanë:</h4>
+        <div class="sponsors-container">
+            <a href="#" class="sponsor-item">
+                <img src="Logo/Logo Infinity.png" alt="Infinity Production" class="sponsor-logo-bottom">
+            </a>
+        </div>
+    </section>
 
     <footer>
-        <p>SHF “Ibrahim Temo” · Strimnicë · © 2026</p>
+        <div class="footer-content">
+            <p>Strimnica &copy; 2026 - Të gjitha të drejtat e rezervuara.</p>
+            <div class="footer-credits">
+                Krijuar nga: <strong>Jeton Elezi</strong><br>
+                <a href="https://www.jetonelezi.com" class="footer-link" target="_blank">www.jetonelezi.com</a>
+            </div>
+        </div>
     </footer>
+
     <script>
-        const classDialog = document.getElementById("class-dialog");
-        const classCode = document.getElementById("dialog-class-code");
-        const closeDialogButton = classDialog.querySelector(".dialog-close");
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+    </script>
+    <script type="module">
+        import { watchNews } from "./family-cloud.js";
 
-        document.querySelectorAll(".class-card").forEach(button => {
-            button.addEventListener("click", () => {
-                classCode.textContent = button.dataset.class;
-                classDialog.showModal();
-            });
-        });
+        const section = document.getElementById("latest-news-section");
+        const feature = document.getElementById("latest-news-feature");
 
-        closeDialogButton.addEventListener("click", () => classDialog.close());
-        classDialog.addEventListener("click", event => {
-            if (event.target === classDialog) classDialog.close();
-        });
+        function formatDate(news) {
+            const value = news.createdAt?.toMillis ? news.createdAt.toMillis() : Date.parse(news.date || news.createdAt || "");
+            if (!Number.isFinite(value)) return "";
+            return new Intl.DateTimeFormat("sq-AL", { day: "numeric", month: "long", year: "numeric" }).format(value);
+        }
 
-        document.querySelectorAll("[data-teacher-view]").forEach(button => {
-            button.addEventListener("click", () => {
-                const showCurrent = button.dataset.teacherView === "current";
-                document.querySelector('[data-teacher-view="current"]').setAttribute("aria-pressed", String(showCurrent));
-                document.querySelector('[data-teacher-view="former"]').setAttribute("aria-pressed", String(!showCurrent));
-                document.getElementById("current-teachers").hidden = !showCurrent;
-                document.getElementById("former-teachers").hidden = showCurrent;
-            });
+        watchNews(items => {
+            if (!items.length) return;
+            const news = items[0];
+            feature.replaceChildren();
+            feature.classList.toggle("no-image", !news.imageUrls || news.imageUrls.length === 0);
+
+            if (news.imageUrls && news.imageUrls.length) {
+                const image = document.createElement("img");
+                image.className = "latest-news-image";
+                image.src = news.imageUrls[0];
+                image.alt = news.title;
+                feature.appendChild(image);
+            }
+
+            const body = document.createElement("div");
+            body.className = "latest-news-body";
+            const category = document.createElement("span");
+            category.className = "latest-news-category";
+            category.textContent = `${news.category || "Lajmet e Fundit"} · ${formatDate(news)}`;
+            const title = document.createElement("h3");
+            title.textContent = news.title;
+            const text = document.createElement("p");
+            text.textContent = news.text.length > 220 ? `${news.text.slice(0, 220)}…` : news.text;
+            const link = document.createElement("a");
+            link.href = "lajme.html";
+            link.textContent = "Lexo lajmin →";
+            body.append(category, title, text, link);
+            feature.appendChild(body);
+            section.hidden = false;
+        }, () => {
+            section.hidden = true;
         });
     </script>
     <script src="sponsor.js"></script>
