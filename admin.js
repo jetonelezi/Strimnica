@@ -7,7 +7,17 @@ import {
     signInWithGoogle,
     signOutAdmin,
     watchAdminAuth,
-    watchFamilyTrees
+    watchFamilyTrees,
+    watchNews,
+    uploadNewsImages,
+    saveNews,
+    deleteNews,
+    updateNews,
+    watchBusinesses,
+    uploadBusinessLogo,
+    saveBusiness,
+    deleteBusiness,
+    updateBusiness
 } from "./family-cloud.js";
 
 const status = document.getElementById("admin-status");
@@ -31,6 +41,245 @@ let selectedPath = [];
 let editorMode = "add";
 let editorPath = [];
 let stopWatchingTrees = null;
+let stopWatchingNews = null;
+let stopWatchingBusinesses = null;
+let editingNewsId = null;
+let editingBusinessId = null;
+
+const tabFamily = document.getElementById("tab-family");
+const tabNews = document.getElementById("tab-news");
+const tabBusiness = document.getElementById("tab-business");
+const familyEditor = document.getElementById("family-editor");
+const newsEditor = document.getElementById("news-editor");
+const businessEditor = document.getElementById("business-editor");
+const newsForm = document.getElementById("news-form");
+const newsTitle = document.getElementById("news-title");
+const newsCategory = document.getElementById("news-category");
+const newsText = document.getElementById("news-text");
+const newsImages = document.getElementById("news-images");
+const newsSubmit = document.getElementById("news-submit");
+const newsAdminItems = document.getElementById("news-admin-items");
+
+function switchAdminTab(tab) {
+    tabFamily.classList.toggle("active", tab === "family");
+    tabNews.classList.toggle("active", tab === "news");
+    tabBusiness.classList.toggle("active", tab === "business");
+    familyEditor.hidden = tab !== "family";
+    newsEditor.hidden = tab !== "news";
+    businessEditor.hidden = tab !== "business";
+}
+
+tabFamily.addEventListener("click", () => switchAdminTab("family"));
+tabNews.addEventListener("click", () => switchAdminTab("news"));
+tabBusiness.addEventListener("click", () => switchAdminTab("business"));
+
+function formatNewsDate(news) {
+    const value = news.createdAt?.toMillis ? news.createdAt.toMillis() : Date.parse(news.date || news.createdAt || "");
+    return Number.isFinite(value) ? new Intl.DateTimeFormat("sq-AL", { day: "numeric", month: "long", year: "numeric" }).format(value) : "Pa datë";
+}
+
+function renderAdminNews(items) {
+    newsAdminItems.replaceChildren();
+    if (!items.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "Nuk ka ende lajme të publikuara.";
+        newsAdminItems.appendChild(empty);
+        return;
+    }
+
+    items.forEach(news => {
+        const card = document.createElement("article");
+        const title = document.createElement("h3");
+        const meta = document.createElement("p");
+        const actions = document.createElement("div");
+        const edit = document.createElement("button");
+        const remove = document.createElement("button");
+        card.className = "news-admin-item";
+        actions.className = "news-admin-actions";
+        title.textContent = news.title;
+        meta.textContent = `${news.category || "Lajmet e Fundit"} · ${formatNewsDate(news)}`;
+        edit.type = "button";
+        edit.className = "edit-button";
+        edit.textContent = "Modifiko";
+        edit.addEventListener("click", () => {
+            editingNewsId = news.id;
+            newsTitle.value = news.title || "";
+            newsCategory.value = news.category || "";
+            newsText.value = news.text || "";
+            newsImages.value = "";
+            newsSubmit.textContent = "Ruaj ndryshimet";
+            newsTitle.focus();
+        });
+        remove.type = "button";
+        remove.textContent = "Fshi lajmin";
+        remove.addEventListener("click", async () => {
+            if (!window.confirm(`Të fshihet lajmi "${news.title}"?`)) return;
+            try {
+                await deleteNews(news);
+                showStatus("Lajmi u fshi.", false);
+            } catch (error) {
+                showStatus(`Fshirja dështoi: ${error.message}`, true);
+            }
+        });
+        actions.append(edit, remove);
+        card.append(title, meta, actions);
+        newsAdminItems.appendChild(card);
+    });
+}
+
+newsForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const title = newsTitle.value.trim();
+    const text = newsText.value.trim();
+    if (!title || !text) {
+        showStatus("Titulli dhe teksti janë të detyrueshëm.", true);
+        return;
+    }
+
+    newsSubmit.disabled = true;
+    try {
+        const imageUrls = await uploadNewsImages(newsImages.files);
+        const category = newsCategory.value.trim();
+        const payload = {
+            title,
+            text,
+            category: category || "Lajmet e Fundit",
+            ...(imageUrls.length ? { imageUrls } : {})
+        };
+        if (editingNewsId) {
+            await updateNews(editingNewsId, payload);
+            editingNewsId = null;
+            newsSubmit.textContent = "Publiko lajmin";
+            showStatus("Lajmi u modifikua me sukses.", false);
+        } else {
+            await saveNews(payload);
+            showStatus("Lajmi u publikua me sukses.", false);
+        }
+        newsForm.reset();
+    } catch (error) {
+        showStatus(`Publikimi dështoi: ${error.message}`, true);
+    } finally {
+        newsSubmit.disabled = false;
+    }
+});
+
+const businessForm = document.getElementById("business-form");
+const businessLogo = document.getElementById("business-logo");
+const businessName = document.getElementById("business-name");
+const businessCategory = document.getElementById("business-category");
+const businessOwner = document.getElementById("business-owner");
+const businessFacebook = document.getElementById("business-facebook");
+const businessWebsite = document.getElementById("business-website");
+const businessSubmit = document.getElementById("business-submit");
+const businessAdminItems = document.getElementById("business-admin-items");
+
+function renderAdminBusinesses(items) {
+    businessAdminItems.replaceChildren();
+    if (!items.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "Nuk ka ende biznese të publikuara.";
+        businessAdminItems.appendChild(empty);
+        return;
+    }
+
+    items.forEach(business => {
+        const card = document.createElement("article");
+        card.className = "business-admin-item";
+        if (business.logoUrl) {
+            const image = document.createElement("img");
+            image.src = business.logoUrl;
+            image.alt = business.name;
+            card.appendChild(image);
+        }
+        const title = document.createElement("h3");
+        title.textContent = business.name;
+        const meta = document.createElement("p");
+        meta.textContent = `${business.category} · ${business.owner}`;
+        const actions = document.createElement("div");
+        actions.className = "business-admin-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "edit-button";
+        edit.textContent = "Modifiko";
+        edit.addEventListener("click", () => {
+            editingBusinessId = business.id;
+            businessName.value = business.name || "";
+            businessCategory.value = business.category || "";
+            businessOwner.value = business.owner || "";
+            businessFacebook.value = business.facebook || "";
+            businessWebsite.value = business.website || "";
+            businessLogo.value = "";
+            for (let index = 1; index <= 3; index++) {
+                const contact = (business.contacts || [])[index - 1];
+                document.getElementById(`business-contact-label-${index}`).value = contact?.label || "";
+                document.getElementById(`business-contact-${index}`).value = contact?.phone || "";
+            }
+            businessSubmit.textContent = "Ruaj ndryshimet";
+            businessName.focus();
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Fshi biznesin";
+        remove.addEventListener("click", async () => {
+            if (!window.confirm(`Të fshihet "${business.name}"?`)) return;
+            try {
+                await deleteBusiness(business);
+                showStatus("Biznesi u fshi.", false);
+            } catch (error) {
+                showStatus(`Fshirja dështoi: ${error.message}`, true);
+            }
+        });
+        actions.append(edit, remove);
+        card.append(title, meta, actions);
+        businessAdminItems.appendChild(card);
+    });
+}
+
+businessForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const name = businessName.value.trim();
+    const category = businessCategory.value.trim();
+    const owner = businessOwner.value.trim();
+    if (!name || !category || !owner) {
+        showStatus("Emri i kompanisë, kategorija dhe pronari janë të detyrueshëm.", true);
+        return;
+    }
+
+    const contacts = [];
+    for (let index = 1; index <= 3; index++) {
+        const label = document.getElementById(`business-contact-label-${index}`).value.trim();
+        const phone = document.getElementById(`business-contact-${index}`).value.trim();
+        if (phone) contacts.push({ label: label || `Kontakt ${index}`, phone });
+    }
+
+    businessSubmit.disabled = true;
+    try {
+        const logoUrl = await uploadBusinessLogo(businessLogo.files[0]);
+        const payload = {
+            name,
+            category,
+            owner,
+            contacts,
+            facebook: businessFacebook.value.trim(),
+            website: businessWebsite.value.trim(),
+            ...(logoUrl ? { logoUrl } : {})
+        };
+        if (editingBusinessId) {
+            await updateBusiness(editingBusinessId, payload);
+            editingBusinessId = null;
+            businessSubmit.textContent = "Shto biznesin";
+            showStatus("Biznesi u modifikua me sukses.", false);
+        } else {
+            await saveBusiness(payload);
+            showStatus("Biznesi u publikua me sukses.", false);
+        }
+        businessForm.reset();
+    } catch (error) {
+        showStatus(`Shtimi dështoi: ${error.message}`, true);
+    } finally {
+        businessSubmit.disabled = false;
+    }
+});
 
 function showStatus(message, isError) {
     status.textContent = message;
@@ -432,6 +681,14 @@ if (!isFirebaseConfigured()) {
 
             if (isAdmin) {
                 showStatus(`U kyçe si ${user.email || "administrator"}.`, false);
+                if (stopWatchingNews) stopWatchingNews();
+                stopWatchingNews = watchNews(renderAdminNews, error =>
+                    showStatus(`Nuk u lexuan lajmet: ${error.message}`, true)
+                );
+                if (stopWatchingBusinesses) stopWatchingBusinesses();
+                stopWatchingBusinesses = watchBusinesses(renderAdminBusinesses, error =>
+                    showStatus(`Nuk u lexuan bizneset: ${error.message}`, true)
+                );
                 stopWatchingTrees = watchFamilyTrees(data => {
                     if (typeof window.getFamilyTreeData !== "function") {
                         families = data;
