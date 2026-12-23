@@ -19,12 +19,6 @@ import {
     updateDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-import {
-    getStorage,
-    ref,
-    uploadBytes,
-    getDownloadURL
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
 import { adminEmail, firebaseConfig } from "./firebase-config.js";
 
 const previousFamilyName = "Ardhacakë të tjerë";
@@ -156,38 +150,6 @@ export function watchNews(onData, onError) {
     }, onError);
 }
 
-async function resizeNewsImage(file) {
-    const bitmap = await createImageBitmap(file);
-    const maxWidth = 1600;
-    const scale = Math.min(1, maxWidth / bitmap.width);
-    const width = Math.round(bitmap.width * scale);
-    const height = Math.round(bitmap.height * scale);
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    context.drawImage(bitmap, 0, 0, width, height);
-    return await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
-}
-
-export async function uploadNewsImages(files) {
-    const { app } = getServices();
-    const storage = getStorage(app);
-    const urls = [];
-
-    for (const file of Array.from(files || [])) {
-        if (!file.type.startsWith("image/")) continue;
-        const resized = await resizeNewsImage(file);
-        const safeName = file.name.replace(/[^a-z0-9_.-]/gi, "-").toLowerCase();
-        const randomId = `${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
-        const imageRef = ref(storage, `news/${Date.now()}-${randomId}-${safeName}`);
-        await uploadBytes(imageRef, resized, { contentType: "image/jpeg" });
-        urls.push(await getDownloadURL(imageRef));
-    }
-
-    return urls;
-}
-
 export async function saveNews(news) {
     const { db } = getServices();
     await addDoc(collection(db, "news"), {
@@ -214,18 +176,6 @@ export function watchBusinesses(onData, onError) {
             .sort((a, b) => (a.order || 0) - (b.order || 0));
         onData(businesses);
     }, onError);
-}
-
-export async function uploadBusinessLogo(file) {
-    if (!file) return "";
-    const { app } = getServices();
-    const storage = getStorage(app);
-    const resized = await resizeNewsImage(file);
-    const safeName = file.name.replace(/[^a-z0-9_.-]/gi, "-").toLowerCase();
-    const randomId = `${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
-    const logoRef = ref(storage, `businesses/${Date.now()}-${randomId}-${safeName}`);
-    await uploadBytes(logoRef, resized, { contentType: "image/jpeg" });
-    return await getDownloadURL(logoRef);
 }
 
 export async function saveBusiness(business, order = Date.now()) {
