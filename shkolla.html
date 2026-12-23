@@ -3,232 +3,388 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHKOLLA FILLORE - Strimnica</title>
+    <meta name="theme-color" content="#123c35">
+    <title>Shkolla Fillore “Ibrahim Temo” - Strimnicë</title>
     <link rel="icon" type="image/png" href="foto/LOGO STR.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --accent: #27ae60;
-            --dark: #1a1a1a;
-            --light: #f4f7f6;
-            --text-gray: #666;
+            --green: #176b52;
+            --green-dark: #123c35;
+            --mint: #e8f4ee;
+            --gold: #f1bd57;
+            --ink: #1d2b27;
+            --muted: #687772;
+            --paper: #f6f8f5;
+            --white: #fff;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: var(--light); color: var(--dark); line-height: 1.6; }
-
-        /* Navbar */
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            font-family: "DM Sans", sans-serif;
+            line-height: 1.65;
+        }
+        a { color: inherit; }
         .navbar {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 8%; background: white; position: sticky; top: 0; z-index: 1000;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px max(6vw, 22px);
+            background: rgba(255,255,255,.96);
+            box-shadow: 0 2px 18px rgba(18,60,53,.08);
+            backdrop-filter: blur(12px);
         }
-        .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 900; text-decoration: none; color: var(--dark); }
-        .logo img { height: 40px; }
-        .back-link { text-decoration: none; color: var(--accent); font-weight: 700; }
-
-        /* Hero News Section */
-        .news-header {
-            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('foto/WhatsApp Image 2026-03-04 at 19.07.02.jpeg') center/cover;
-            color: white; padding: 80px 20px; text-align: center;
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--green-dark);
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: .04em;
         }
-        .news-header h1 { font-size: 3rem; font-weight: 900; margin-bottom: 10px; }
-
-        /* Main Content */
-        .container { max-width: 1100px; margin: 50px auto; padding: 0 20px; }
-
-        .news-grid {
+        .brand img { width: 42px; height: 42px; object-fit: contain; }
+        .back-link {
+            color: var(--green);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .hero {
+            position: relative;
+            isolation: isolate;
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 30px;
+            min-height: 430px;
+            place-items: center;
+            overflow: hidden;
+            padding: 76px 22px;
+            color: var(--white);
+            text-align: center;
+            background:
+                linear-gradient(110deg, rgba(10,45,38,.88), rgba(17,77,59,.65)),
+                url("foto/fffff.png") center 48%/cover;
         }
-
-        /* News Card Style */
-        .news-card {
-            background: white; border-radius: 15px; overflow: hidden;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
-            transition: 0.3s;
-            display: flex; flex-direction: column;
+        .hero::after {
+            position: absolute;
+            z-index: -1;
+            right: -100px;
+            bottom: -240px;
+            width: 520px;
+            height: 520px;
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 50%;
+            content: "";
+            box-shadow: 0 0 0 42px rgba(255,255,255,.04), 0 0 0 84px rgba(255,255,255,.03);
         }
-        .news-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
-
-        .news-img { width: 100%; height: 200px; object-fit: cover; }
-
-        .news-content { padding: 25px; flex-grow: 1; }
-        .news-category { 
-            display: inline-block; padding: 5px 12px; background: rgba(39, 174, 96, 0.1); 
-            color: var(--accent); border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-bottom: 15px;
-        }
-        .news-date { color: var(--text-gray); font-size: 0.85rem; margin-bottom: 10px; display: block; }
-        .news-title { font-size: 1.4rem; margin-bottom: 15px; color: var(--dark); font-weight: 700; }
-        .news-excerpt { color: var(--text-gray); font-size: 0.95rem; margin-bottom: 20px; }
-
-        .btn-read {
-            text-decoration: none; color: white; background: var(--accent);
-            padding: 10px 20px; border-radius: 8px; font-weight: 700;
-            display: inline-block; transition: 0.3s; text-align: center;
-        }
-        .btn-read:hover { background: #219150; }
-
-        /* Footer */
-       footer { 
-            text-align: center; 
-            padding: 50px 20px; 
-            background: var(--dark); 
-            color: #ffffff; 
-            margin-top: 60px;
-        }
-        .footer-content { max-width: 1000px; margin: 0 auto; }
-        .footer-credits { 
-            margin-top: 20px; 
-            padding-top: 20px; 
-            border-top: 1px solid rgba(255,255,255,0.1); 
-            font-size: 0.95rem; 
-            color: #888;
-        }
-        .footer-credits strong { color: var(--accent); }
-        .footer-link { 
-            color: #ffffff; 
-            text-decoration: none; 
-            font-weight: 700; 
-            transition: 0.3s;
+        .hero-content { max-width: 850px; }
+        .eyebrow {
             display: inline-block;
-            margin-top: 5px;
+            margin-bottom: 16px;
+            padding: 7px 13px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 999px;
+            color: #f8d98d;
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .13em;
+            text-transform: uppercase;
         }
-        .footer-link:hover { color: var(--accent); }
-        @media (max-width: 768px) {
-            .news-header h1 { font-size: 2.2rem; }
+        .hero h1 {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(2.4rem, 6vw, 4.8rem);
+            line-height: 1.08;
+            letter-spacing: -.045em;
         }
-
-
-        /* --- STILI I SPONSORIT FIX (FLOATING) --- */
-.sticky-sponsor {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    background: rgba(255, 255, 255, 0.98);
-    backdrop-filter: blur(10px);
-    padding: 25px 35px; 
-    border-radius: 24px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    text-decoration: none;
-    border: 2px solid transparent;
-    background-origin: border-box;
-    background-clip: padding-box, border-box;
-    background-image: linear-gradient(white, white), linear-gradient(45deg, #007bff, #00d4ff);
-    animation: float-anim 3s infinite ease-in-out;
-    min-width: 150px;
-    min-height: 150px;
-}
-
-@keyframes float-anim {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-    100% { transform: translateY(0px); }
-}
-
-.sticky-sponsor:hover {
-    transform: scale(1.05) translateY(-5px);
-    animation: none;
-    box-shadow: 0 25px 60px rgba(0, 123, 255, 0.4);
-}
-
-.sticky-label {
-    font-size: 12px;
-    text-transform: uppercase;
-    color: #555;
-    font-weight: 900;
-    margin-bottom: 15px;
-    letter-spacing: 2.5px;
-    position: relative;
-    font-family: 'Inter', sans-serif;
-}
-
-.sticky-label::after {
-    content: "";
-    display: block;
-    width: 40px;
-    height: 3px;
-    background: linear-gradient(45deg, #007bff, #00d4ff);
-    margin: 5px auto 0;
-    border-radius: 10px;
-}
-
-.sticky-logo-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 90px;
-    overflow: visible;
-}
-
-.sticky-logo {
-    transform: scale(1.4); /* Kjo e zmadhon logon që të mbushë katrorin */
-    height: 100%;
-    width: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1));
-}
-
-/* Përshtatja për telefon (Mobile) */
-@media (max-width: 768px) {
-    .sticky-sponsor {
-        bottom: 15px;
-        right: 15px;
-        padding: 15px 20px;
-        min-width: 110px;
-        min-height: 110px;
-    }
-    .sticky-logo-container { height: 60px; }
-    .sticky-logo { transform: scale(1.3); }
-    .sticky-label { font-size: 10px; margin-bottom: 10px; }
-}
+        .hero p {
+            max-width: 650px;
+            margin: 20px auto 0;
+            color: rgba(255,255,255,.86);
+            font-size: clamp(1rem, 2vw, 1.18rem);
+        }
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+        .button {
+            display: inline-flex;
+            min-height: 46px;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 19px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: var(--gold);
+            color: #25352e;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.16); }
+        .button.secondary { border-color: rgba(255,255,255,.5); background: transparent; color: white; }
+        main { padding: 0 22px 76px; }
+        .section { width: min(1120px, 100%); margin: 0 auto; padding-top: 76px; }
+        .section-heading { max-width: 720px; margin: 0 auto 30px; text-align: center; }
+        .section-kicker {
+            color: var(--green);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+        .section-heading h2 {
+            margin: 7px 0 9px;
+            color: var(--green-dark);
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.7rem);
+            line-height: 1.2;
+        }
+        .section-heading p { margin: 0; color: var(--muted); }
+        .welcome-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(210px, .65fr);
+            gap: 26px;
+            align-items: center;
+            padding: clamp(24px, 5vw, 42px);
+            border: 1px solid #e6ece7;
+            border-radius: 22px;
+            background: var(--white);
+            box-shadow: 0 14px 40px rgba(29,55,43,.06);
+        }
+        .welcome-card h2 {
+            margin: 0 0 10px;
+            color: var(--green-dark);
+            font-family: "Manrope", sans-serif;
+            font-size: 1.65rem;
+        }
+        .welcome-card p { margin: 0; color: var(--muted); }
+        .school-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .stat {
+            padding: 17px 12px;
+            border-radius: 15px;
+            background: var(--mint);
+            text-align: center;
+        }
+        .stat strong {
+            display: block;
+            color: var(--green);
+            font-family: "Manrope", sans-serif;
+            font-size: 1.8rem;
+            line-height: 1.2;
+        }
+        .stat span { color: #50635a; font-size: .8rem; font-weight: 700; }
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 13px;
+        }
+        .class-card {
+            display: grid;
+            min-height: 104px;
+            place-content: center;
+            gap: 3px;
+            border: 1px solid #e4ebe5;
+            border-radius: 16px;
+            background: var(--white);
+            box-shadow: 0 7px 20px rgba(29,55,43,.045);
+            text-align: center;
+            transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+        }
+        .class-card:hover {
+            transform: translateY(-4px);
+            border-color: #9dcbb5;
+            box-shadow: 0 12px 26px rgba(29,55,43,.10);
+        }
+        .class-code {
+            color: var(--green-dark);
+            font-family: "Manrope", sans-serif;
+            font-size: 1.55rem;
+            font-weight: 800;
+        }
+        .class-label { color: var(--muted); font-size: .78rem; font-weight: 700; }
+        .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .feature-card {
+            position: relative;
+            min-height: 220px;
+            padding: 25px;
+            overflow: hidden;
+            border: 1px solid #e5ebe6;
+            border-radius: 19px;
+            background: var(--white);
+            box-shadow: 0 9px 26px rgba(29,55,43,.05);
+        }
+        .feature-icon {
+            display: grid;
+            width: 48px;
+            height: 48px;
+            place-items: center;
+            margin-bottom: 17px;
+            border-radius: 14px;
+            background: var(--mint);
+            font-size: 1.4rem;
+        }
+        .feature-card h3 {
+            margin: 0 0 8px;
+            color: var(--green-dark);
+            font-family: "Manrope", sans-serif;
+            font-size: 1.15rem;
+        }
+        .feature-card p { margin: 0; color: var(--muted); font-size: .94rem; }
+        .coming-label {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #fff4d8;
+            color: #775819;
+            font-size: .72rem;
+            font-weight: 800;
+        }
+        .closing-note {
+            margin-top: 22px;
+            padding: 17px 20px;
+            border-left: 4px solid var(--gold);
+            border-radius: 0 12px 12px 0;
+            background: #fffaf0;
+            color: #675a3e;
+            font-size: .92rem;
+        }
+        footer {
+            padding: 34px 22px;
+            background: var(--green-dark);
+            color: rgba(255,255,255,.82);
+            text-align: center;
+        }
+        footer p { margin: 0; }
+        @media (max-width: 850px) {
+            .class-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .navbar { padding: 12px 16px; }
+            .brand { gap: 8px; font-size: .87rem; }
+            .brand img { width: 36px; height: 36px; }
+            .back-link { font-size: .88rem; }
+            .hero { min-height: 390px; padding: 60px 20px; }
+            main { padding-right: 16px; padding-left: 16px; }
+            .section { padding-top: 56px; }
+            .welcome-card { grid-template-columns: 1fr; }
+            .class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .class-card { min-height: 92px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
     </style>
 </head>
 <body>
-
     <nav class="navbar">
-        <a href="index.html" class="logo">
-            <img src="foto/LOGO STR.png" alt="Logo"> STRIMNICA
+        <a class="brand" href="index.html">
+            <img src="foto/LOGO STR.png" alt="Logoja e Strimnicës">
+            <span>STRIMNICA</span>
         </a>
-        <a href="index.html" class="back-link">← Ballina</a>
+        <a class="back-link" href="index.html">← Ballina</a>
     </nav>
 
-    <header class="news-header">
-        <h1>Shkolla Fillore 'Ibrahim Temo'</h1>
-        <p>Qëndroni të informuar me gjithçka që ndodh në shkollën tonë.</p>
-    </header>
-
-    <a href="https://www.jetonelezi.com" class="sticky-sponsor" target="_blank">
-    <span class="sticky-label">Sponsoruar nga</span>
-    <div class="sticky-logo-container">
-        <img src="foto/VIDEO LOGO.png" alt="Sponsor Logo" class="sticky-logo">
-    </div>
-</a>
-
-    <div class="container">
-        <div class="news-grid">
-
-           <h1 style="text-align: center;">NUK KEMI ENDE LAJME TE SHKOLLES PER PUBLIKIM....</h1>
-
-        </div>
-    </div>
-
-      <footer>
-        <div class="footer-content">
-            <p>Strimnica &copy; 2026 - Të gjitha të drejtat e rezervuara.</p>
-            <div class="footer-credits">
-                Krijuar nga: <strong>Jeton Elezi</strong><br>
-                <a href="https://www.jetonelezi.com" class="footer-link" target="_blank">www.jetonelezi.com</a>
+    <header class="hero">
+        <div class="hero-content">
+            <span class="eyebrow">Dituria ndërton të ardhmen</span>
+            <h1>SHF “Ibrahim Temo”</h1>
+            <p>Një vend ku fëmijët mësojnë, rriten dhe krijojnë kujtime që i mbajnë me vete gjatë gjithë jetës.</p>
+            <div class="hero-actions">
+                <a class="button" href="#paralelet">Shiko paralelet ↓</a>
+                <a class="button secondary" href="#shkolla">Rreth shkollës</a>
             </div>
         </div>
+    </header>
+
+    <main>
+        <section class="section" id="shkolla">
+            <div class="welcome-card">
+                <div>
+                    <span class="section-kicker">Mirë se vini</span>
+                    <h2>Vatra e dijes në Strimnicë</h2>
+                    <p>Kjo faqe prezanton shkollën, paralelet aktive dhe historinë e saj. Me kalimin e kohës do të shtojmë edhe kujtime e informacione të verifikuara nga shkolla dhe komuniteti.</p>
+                </div>
+                <div class="school-stats" aria-label="Përmbledhje e paraleleve">
+                    <div class="stat"><strong>9</strong><span>klasa</span></div>
+                    <div class="stat"><strong>18</strong><span>paralele</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="paralelet">
+            <div class="section-heading">
+                <span class="section-kicker">Viti shkollor</span>
+                <h2>Paralelet aktive</h2>
+                <p>Nga klasa e parë deri në klasën e nëntë, me dy paralele për secilën klasë.</p>
+            </div>
+            <div class="class-grid" aria-label="Paralelet nga klasa e parë deri në të nëntën">
+                <article class="class-card"><span class="class-code">I-1</span><span class="class-label">Klasa e parë</span></article>
+                <article class="class-card"><span class="class-code">I-2</span><span class="class-label">Klasa e parë</span></article>
+                <article class="class-card"><span class="class-code">II-1</span><span class="class-label">Klasa e dytë</span></article>
+                <article class="class-card"><span class="class-code">II-2</span><span class="class-label">Klasa e dytë</span></article>
+                <article class="class-card"><span class="class-code">III-1</span><span class="class-label">Klasa e tretë</span></article>
+                <article class="class-card"><span class="class-code">III-2</span><span class="class-label">Klasa e tretë</span></article>
+                <article class="class-card"><span class="class-code">IV-1</span><span class="class-label">Klasa e katërt</span></article>
+                <article class="class-card"><span class="class-code">IV-2</span><span class="class-label">Klasa e katërt</span></article>
+                <article class="class-card"><span class="class-code">V-1</span><span class="class-label">Klasa e pestë</span></article>
+                <article class="class-card"><span class="class-code">V-2</span><span class="class-label">Klasa e pestë</span></article>
+                <article class="class-card"><span class="class-code">VI-1</span><span class="class-label">Klasa e gjashtë</span></article>
+                <article class="class-card"><span class="class-code">VI-2</span><span class="class-label">Klasa e gjashtë</span></article>
+                <article class="class-card"><span class="class-code">VII-1</span><span class="class-label">Klasa e shtatë</span></article>
+                <article class="class-card"><span class="class-code">VII-2</span><span class="class-label">Klasa e shtatë</span></article>
+                <article class="class-card"><span class="class-code">VIII-1</span><span class="class-label">Klasa e tetë</span></article>
+                <article class="class-card"><span class="class-code">VIII-2</span><span class="class-label">Klasa e tetë</span></article>
+                <article class="class-card"><span class="class-code">IX-1</span><span class="class-label">Klasa e nëntë</span></article>
+                <article class="class-card"><span class="class-code">IX-2</span><span class="class-label">Klasa e nëntë</span></article>
+            </div>
+        </section>
+
+        <section class="section" id="jeta-shkollore">
+            <div class="section-heading">
+                <span class="section-kicker">Njih shkollën</span>
+                <h2>Historia, njerëzit dhe mësimi</h2>
+                <p>Po përgatisim hapësirë për të ruajtur historinë e shkollës dhe për të prezantuar komunitetin e saj.</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature-card" id="gjeneratat">
+                    <div class="feature-icon" aria-hidden="true">📚</div>
+                    <h3>Gjeneratat ndër vite</h3>
+                    <p>Arkiv me vitet shkollore dhe fotografi të gjeneratave të kaluara.</p>
+                    <span class="coming-label">Vitet dhe fotografitë do të shtohen</span>
+                </article>
+                <article class="feature-card" id="arsimtaret">
+                    <div class="feature-icon" aria-hidden="true">👩‍🏫</div>
+                    <h3>Arsimtarët</h3>
+                    <p>Prezantim i stafit mësimor dhe kontributit të tyre në shkollë.</p>
+                    <span class="coming-label">Emrat do të shtohen pas konfirmimit</span>
+                </article>
+                <article class="feature-card" id="lendet">
+                    <div class="feature-icon" aria-hidden="true">✏️</div>
+                    <h3>Lëndët mësimore</h3>
+                    <p>Përmbledhje e lëndëve dhe aktiviteteve mësimore për nxënësit.</p>
+                    <span class="coming-label">Përmbajtja do të plotësohet</span>
+                </article>
+            </div>
+            <p class="closing-note">Për ta pasuruar këtë faqe me histori të sakta, fotografi dhe emra të konfirmuar, mund të dërgohen materialet që dëshironi të publikohen.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>SHF “Ibrahim Temo” · Strimnicë · © 2026</p>
     </footer>
     <script src="sponsor.js"></script>
 </body>
