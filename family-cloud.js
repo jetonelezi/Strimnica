@@ -13,8 +13,18 @@ import {
     onSnapshot,
     writeBatch,
     doc,
-    setDoc
+    setDoc,
+    addDoc,
+    deleteDoc,
+    updateDoc,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {
+    getStorage,
+    ref,
+    uploadBytes,
+    getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
 import { adminEmail, firebaseConfig } from "./firebase-config.js";
 
 const previousFamilyName = "Ardhacakë të tjerë";
@@ -30,7 +40,7 @@ function getServices() {
     }
 
     const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-    return { auth: getAuth(app), db: getFirestore(app) };
+    return { app, auth: getAuth(app), db: getFirestore(app) };
 }
 
 function canonicalFamilyName(name) {
@@ -130,4 +140,109 @@ export async function importExistingTrees(families) {
 
     if (added || reordered) await batch.commit();
     return { added };
+}
+
+export function watchNews(onData, onError) {
+    const { db } = getServices();
+    return onSnapshot(collection(db, "news"), snapshot => {
+        const news = snapshot.docs
+            .map(item => ({ id: item.id, ...item.data() }))
+            .sort((a, b) => {
+                const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : new Date(a.createdAt || a.date || 0).getTime();
+                const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : new Date(b.createdAt || b.date || 0).getTime();
+                return bTime - aTime;
+            });
+        onData(news);
+    }, onError);
+}
+
+async function resizeNewsImage(file) {
+    const bitmap = await createImageBitmap(file);
+    const maxWidth = 1600;
+    const scale = Math.min(1, maxWidth / bitmap.width);
+    const width = Math.round(bitmap.width * scale);
+    const height = Math.round(bitmap.height * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    context.drawImage(bitmap, 0, 0, width, height);
+    return await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
+}
+
+export async function uploadNewsImages(files) {
+    const { app } = getServices();
+    const storage = getStorage(app);
+    const urls = [];
+
+    for (const file of Array.from(files || [])) {
+        if (!file.type.startsWith("image/")) continue;
+        const resized = await resizeNewsImage(file);
+        const safeName = file.name.replace(/[^a-z0-9_.-]/gi, "-").toLowerCase();
+        const randomId = `${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+        const imageRef = ref(storage, `news/${Date.now()}-${randomId}-${safeName}`);
+        await uploadBytes(imageRef, resized, { contentType: "image/jpeg" });
+        urls.push(await getDownloadURL(imageRef));
+    }
+
+    return urls;
+}
+
+export async function saveNews(news) {
+    const { db } = getServices();
+    await addDoc(collection(db, "news"), {
+        ...news,
+        createdAt: serverTimestamp()
+    });
+}
+
+export async function deleteNews(news) {
+    const { db } = getServices();
+    await deleteDoc(doc(db, "news", news.id));
+}
+
+export async function updateNews(newsId, news) {
+    const { db } = getServices();
+    await updateDoc(doc(db, "news", newsId), news);
+}
+
+export function watchBusinesses(onData, onError) {
+    const { db } = getServices();
+    return onSnapshot(collection(db, "businesses"), snapshot => {
+        const businesses = snapshot.docs
+            .map(item => ({ id: item.id, ...item.data() }))
+            .sort((a, b) => (a.order || 0) - (b.order || 0));
+        onData(businesses);
+    }, onError);
+}
+
+export async function uploadBusinessLogo(file) {
+    if (!file) return "";
+    const { app } = getServices();
+    const storage = getStorage(app);
+    const resized = await resizeNewsImage(file);
+    const safeName = file.name.replace(/[^a-z0-9_.-]/gi, "-").toLowerCase();
+    const randomId = `${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+    const logoRef = ref(storage, `businesses/${Date.now()}-${randomId}-${safeName}`);
+    await uploadBytes(logoRef, resized, { contentType: "image/jpeg" });
+    return await getDownloadURL(logoRef);
+}
+
+export async function saveBusiness(business, order = Date.now()) {
+    const { db } = getServices();
+    await addDoc(collection(db, "businesses"), {
+        ...business,
+        order,
+        createdAt: serverTimestamp()
+    });
+}
+
+export async function deleteBusiness(business) {
+    const { db } = getServices();
+    await deleteDoc(doc(db, "businesses", business.id));
+}
+
+export async function updateBusiness(businessId, business) {
+    const { db } = getServices();
+    await updateDoc(doc(db, "businesses", businessId), business);
 }
