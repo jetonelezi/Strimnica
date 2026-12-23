@@ -9,12 +9,10 @@ import {
     watchAdminAuth,
     watchFamilyTrees,
     watchNews,
-    uploadNewsImages,
     saveNews,
     deleteNews,
     updateNews,
     watchBusinesses,
-    uploadBusinessLogo,
     saveBusiness,
     deleteBusiness,
     updateBusiness
@@ -56,7 +54,6 @@ const newsForm = document.getElementById("news-form");
 const newsTitle = document.getElementById("news-title");
 const newsCategory = document.getElementById("news-category");
 const newsText = document.getElementById("news-text");
-const newsImages = document.getElementById("news-images");
 const newsSubmit = document.getElementById("news-submit");
 const newsAdminItems = document.getElementById("news-admin-items");
 
@@ -106,7 +103,6 @@ function renderAdminNews(items) {
             newsTitle.value = news.title || "";
             newsCategory.value = news.category || "";
             newsText.value = news.text || "";
-            newsImages.value = "";
             newsSubmit.textContent = "Ruaj ndryshimet";
             newsTitle.focus();
         });
@@ -138,13 +134,12 @@ newsForm.addEventListener("submit", async event => {
 
     newsSubmit.disabled = true;
     try {
-        const imageUrls = await uploadNewsImages(newsImages.files);
         const category = newsCategory.value.trim();
         const payload = {
             title,
             text,
             category: category || "Lajmet e Fundit",
-            ...(imageUrls.length ? { imageUrls } : {})
+            imageUrls: []
         };
         if (editingNewsId) {
             await updateNews(editingNewsId, payload);
@@ -164,7 +159,6 @@ newsForm.addEventListener("submit", async event => {
 });
 
 const businessForm = document.getElementById("business-form");
-const businessLogo = document.getElementById("business-logo");
 const businessName = document.getElementById("business-name");
 const businessCategory = document.getElementById("business-category");
 const businessOwner = document.getElementById("business-owner");
@@ -208,7 +202,6 @@ function renderAdminBusinesses(items) {
             businessOwner.value = business.owner || "";
             businessFacebook.value = business.facebook || "";
             businessWebsite.value = business.website || "";
-            businessLogo.value = "";
             for (let index = 1; index <= 3; index++) {
                 const contact = (business.contacts || [])[index - 1];
                 document.getElementById(`business-contact-label-${index}`).value = contact?.label || "";
@@ -254,7 +247,6 @@ businessForm.addEventListener("submit", async event => {
 
     businessSubmit.disabled = true;
     try {
-        const logoUrl = await uploadBusinessLogo(businessLogo.files[0]);
         const payload = {
             name,
             category,
@@ -262,7 +254,7 @@ businessForm.addEventListener("submit", async event => {
             contacts,
             facebook: businessFacebook.value.trim(),
             website: businessWebsite.value.trim(),
-            ...(logoUrl ? { logoUrl } : {})
+            logoUrl: ""
         };
         if (editingBusinessId) {
             await updateBusiness(editingBusinessId, payload);
